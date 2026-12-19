@@ -1,0 +1,16 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+smoke,1,OK,162,33,,470.8,1.1741,472.11876409799083,40.900475084580904,stop,23248.0,53.6,1,1,reasoning_effort=low; expects exact MUSE_GLIMMER_OK
+identity,1,OK,167,106,,215.0,2.6916,1273.9825304191936,41.07502333452516,stop,23248.0,53.6,,,identity
+decode,1,OK,194,128,,224.4,3.2414,1382.268487841025,41.0058112014961,length,23248.0,53.7,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,2,OK,193,128,,230.8,3.2473,1348.8862951754602,41.02770856371038,length,23248.0,53.7,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,3,OK,195,128,,248.2,3.2631,1381.783137994076,41.031128410954864,length,23248.0,53.7,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+prefill,1,OK,564,59,,366.4,1.7063,2066.675949608284,40.82152617609984,stop,23248.0,53.6,1,1,needle-in-haystack target ~512 tokens; expects 48217
+prefill,2,OK,1633,52,,676.6,1.8505,2850.0072428230606,40.71339446728918,stop,23248.0,53.6,1,1,needle-in-haystack target ~2048 tokens; expects 48217
+prefill,3,OK,5885,38,,2007.9,2.8572,3174.908030170528,39.89549536727038,stop,23248.0,53.6,1,1,needle-in-haystack target ~8192 tokens; expects 48217
+prefill,4,OK,22719,38,,7298.7,8.1673,3189.169597453493,38.98717638009336,stop,23248.0,53.8,1,1,needle-in-haystack target ~32768 tokens; expects 48217
+reasoning,1,OK,381,907,,329.2,22.3774,2114.035866477273,40.94221133402423,stop,23248.0,54.0,6,6,effort_low
+reasoning,1,OK,381,5050,,276.7,125.0145,2087.968696910245,40.45122674454047,stop,23248.0,54.6,6,6,effort_xhigh
+thinking,1,OK,170,151,,229.9,3.8065,1304.601405899868,41.05131880098403,stop,23248.0,54.3,1,1,17*23=391; effort xhigh
+json,1,OK,217,205,,249.3,5.1449,1488.370816957825,41.00140711201564,stop,23248.0,54.4,1,1,strict JSON array; valid
+code,1,OK,188,247,,229.4,6.1502,1379.7253759384703,41.00310940246302,stop,23248.0,54.5,6,6,passed 6/6
+vision,1,OK,933,99,,688.5,3.0093,1630.9278458642082,40.80759054496455,stop,23248.0,54.5,4,4,image QA; all 4 fields

@@ -1,0 +1,259 @@
+0.00.120.679 I srv  llama_server: initializing ...
+0.00.120.692 I cmn  common_param: common_params_print_info: build 13510 (7ba3a0f95) with Clang 22.1.8 for Windows x86_64
+0.00.120.693 I cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+0.00.120.695 I cmn  common_param: device_info:
+0.00.191.782 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 4090 (24563 MiB, 23036 MiB free)
+0.00.191.792 I cmn  common_param:   - CPU     : 13th Gen Intel(R) Core(TM) i9-13900K (130763 MiB, 98289 MiB free)
+0.00.191.862 I cmn  common_param: system_info: n_threads = 16 (n_threads_batch = 16) / 32 | CUDA : ARCHS = 500,610,700,750,800,860,890,900 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |
+0.00.191.936 I srv  init_listene: running without SSL
+0.00.192.364 I srv          init: using 31 threads for HTTP server
+0.00.192.428 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.201.686 I mtmd_model_loader: model name:   Muse-Glimmer-1.5-30B
+0.00.201.690 I mtmd_model_loader: description:
+0.00.201.692 I mtmd_model_loader: GGUF version: 3
+0.00.201.694 I mtmd_model_loader: alignment:    32
+0.00.201.694 I mtmd_model_loader: n_tensors:    810
+0.00.201.694 I mtmd_model_loader: n_kv:         22
+0.00.201.695 I
+0.00.201.696 I mtmd_model_loader: has vision encoder
+0.00.201.715 I srv    load_model: loading model 'D:\llm-models\Muse-Glimmer-1.5-30B-GGUF\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf'
+0.00.201.716 I srv    load_model: local path 'D:\llm-models\Muse-Glimmer-1.5-30B-GGUF\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf'
+0.00.263.102 I srv    load_model: [mtmd] estimated worst-case memory usage of mmproj is 1900.06 MiB (took 61.33 ms)
+0.00.263.121 I cmn  common_fit_a: fitting params to device memory ...
+0.00.263.121 I cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.263.139 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.508.847 I common_memory_breakdown_print: | memory breakdown [MiB] | total    free     self   model   context   compute    unaccounted |
+0.00.508.854 I common_memory_breakdown_print: |   - CUDA0 (RTX 4090)   | 24563 = 23036 + (14706 = 14225 +     276 +     203) +      -13178 |
+0.00.508.854 I common_memory_breakdown_print: |   - Host               |                    807 =   721 +       0 +      86                |
+0.00.564.317 I common_params_fit_impl: projected to use 14706 MiB of device memory vs. 23036 MiB of free device memory
+0.00.564.323 I common_params_fit_impl: will leave 8329 >= 2873 MiB of free device memory, no changes needed
+0.00.564.328 I common_fit_params: successfully fit params to free device memory
+0.00.564.341 I common_fit_params: fitting params to free memory took 0.30 seconds
+0.00.618.031 I llama_model_loader: loaded meta data with 35 key-value pairs and 731 tensors from D:\llm-models\Muse-Glimmer-1.5-30B-GGUF\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf (version GGUF V3 (latest))
+0.00.618.047 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.618.049 I llama_model_loader: - kv   0:                       general.architecture str              = muse-glimmer
+0.00.618.050 I llama_model_loader: - kv   1:                               general.type str              = model
+0.00.618.051 I llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 64
+0.00.618.055 I llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+0.00.618.056 I llama_model_loader: - kv   4:                      general.sampling.temp f32              = 1.000000
+0.00.618.056 I llama_model_loader: - kv   5:                         general.size_label str              = 28B
+0.00.618.057 I llama_model_loader: - kv   6:                   muse-glimmer.block_count u32              = 52
+0.00.618.057 I llama_model_loader: - kv   7:                muse-glimmer.context_length u32              = 1048576
+0.00.618.058 I llama_model_loader: - kv   8:              muse-glimmer.embedding_length u32              = 6656
+0.00.618.058 I llama_model_loader: - kv   9:           muse-glimmer.feed_forward_length u32              = 19968
+0.00.618.059 I llama_model_loader: - kv  10:          muse-glimmer.attention.head_count u32              = 32
+0.00.618.059 I llama_model_loader: - kv  11:       muse-glimmer.attention.head_count_kv u32              = 2
+0.00.618.060 I llama_model_loader: - kv  12:                muse-glimmer.rope.freq_base f32              = 500000.000000
+0.00.618.061 I llama_model_loader: - kv  13: muse-glimmer.attention.layer_norm_rms_epsilon f32              = 0.000010
+0.00.618.062 I llama_model_loader: - kv  14:          muse-glimmer.attention.key_length u32              = 128
+0.00.618.062 I llama_model_loader: - kv  15:        muse-glimmer.attention.value_length u32              = 128
+0.00.618.063 I llama_model_loader: - kv  16:       muse-glimmer.final_logit_softcapping f32              = 20.000000
+0.00.618.064 I llama_model_loader: - kv  17:                   muse-glimmer.logit_scale f32              = 0.196116
+0.00.618.064 I llama_model_loader: - kv  18:      muse-glimmer.attention.sliding_window u32              = 2048
+0.00.618.067 I llama_model_loader: - kv  19: muse-glimmer.attention.sliding_window_pattern arr[bool,52]     = [true, true, true, false, true, true,...
+0.00.618.068 I llama_model_loader: - kv  20:               general.quantization_version u32              = 2
+0.00.618.068 I llama_model_loader: - kv  21:                       tokenizer.ggml.model str              = gpt2
+0.00.618.070 I llama_model_loader: - kv  22:                      tokenizer.ggml.tokens arr[str,202048]  = ["À", "Á", "õ", "ö", "÷", "ø", ...
+0.00.618.072 I llama_model_loader: - kv  23:                  tokenizer.ggml.token_type arr[i32,202048]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+0.00.618.073 I llama_model_loader: - kv  24:                      tokenizer.ggml.merges arr[str,439802]  = ["Ġ Ġ", "Ġ ĠĠĠ", "ĠĠ ĠĠ", "...
+0.00.618.074 I llama_model_loader: - kv  25:                tokenizer.ggml.bos_token_id u32              = 200000
+0.00.618.074 I llama_model_loader: - kv  26:                tokenizer.ggml.eos_token_id u32              = 200001
+0.00.618.075 I llama_model_loader: - kv  27:            tokenizer.ggml.padding_token_id u32              = 200018
+0.00.618.075 I llama_model_loader: - kv  28:               tokenizer.ggml.add_bos_token bool             = true
+0.00.618.076 I llama_model_loader: - kv  29:               tokenizer.ggml.add_sep_token bool             = false
+0.00.618.079 I llama_model_loader: - kv  30:                    tokenizer.chat_template str              = {%- set tools = tools | default(none)...
+0.00.618.080 I llama_model_loader: - kv  31:                tokenizer.ggml.eot_token_id u32              = 200008
+0.00.618.080 I llama_model_loader: - kv  32:                          general.file_type u32              = 14
+0.00.618.081 I llama_model_loader: - kv  33:                               general.name str              = Muse-Glimmer-1.5-30B
+0.00.618.081 I llama_model_loader: - kv  34:                         tokenizer.ggml.pre str              = inkling2
+0.00.618.082 I llama_model_loader: - type  f32:  313 tensors
+0.00.618.082 I llama_model_loader: - type q4_K:  418 tensors
+0.00.618.083 I print_info: file format = GGUF V3 (latest)
+0.00.618.083 I print_info: file type   = Q4_K - Small
+0.00.618.085 I print_info: file size   = 14.60 GiB (4.50 BPW)
+0.00.618.123 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4090) (0000:01:00.0) - 23036 MiB free
+0.00.755.226 I load: 0 unused tokens
+0.00.779.254 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.00.780.243 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.00.780.255 I load: printing all EOG tokens:
+0.00.780.255 I load:   - 200001 ('<|end_of_text|>')
+0.00.780.256 I load:   - 200008 ('<|eot|>')
+0.00.780.737 I load: special tokens cache size = 2048
+0.00.797.858 I load: token to piece cache size = 1.4065 MB
+0.00.797.874 I print_info: arch                  = muse-glimmer
+0.00.797.876 I print_info: vocab_only            = 0
+0.00.797.876 I print_info: no_alloc              = 0
+0.00.797.877 I print_info: n_ctx_train           = 1048576
+0.00.797.877 I print_info: n_embd_inp            = 6656
+0.00.797.877 I print_info: n_embd                = 6656
+0.00.797.878 I print_info: n_embd_out            = 6656
+0.00.797.878 I print_info: n_layer               = 52
+0.00.797.878 I print_info: n_layer_all           = 52
+0.00.797.889 I print_info: n_head                = 32
+0.00.797.890 I print_info: n_head_kv             = 2
+0.00.797.891 I print_info: n_rot                 = 128
+0.00.797.891 I print_info: n_swa                 = 2048
+0.00.797.891 I print_info: is_swa_any            = 1
+0.00.797.891 I print_info: non_causal_type       = 0
+0.00.797.892 I print_info: n_embd_head_k         = 128
+0.00.797.892 I print_info: n_embd_head_v         = 128
+0.00.797.893 I print_info: n_gqa                 = 16
+0.00.797.895 I print_info: n_embd_k_gqa          = 256
+0.00.797.896 I print_info: n_embd_v_gqa          = 256
+0.00.797.897 I print_info: f_norm_eps            = 0.0e+00
+0.00.797.898 I print_info: f_norm_rms_eps        = 1.0e-05
+0.00.797.898 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.797.899 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.797.899 I print_info: f_logit_scale         = 2.0e-01
+0.00.797.899 I print_info: f_attn_scale          = 0.0e+00
+0.00.797.900 I print_info: f_attn_value_scale    = 0.0000
+0.00.797.901 I print_info: n_ff                  = 19968
+0.00.797.901 I print_info: n_expert              = 0
+0.00.797.902 I print_info: n_expert_used         = 0
+0.00.797.902 I print_info: n_expert_groups       = 0
+0.00.797.902 I print_info: n_group_used          = 0
+0.00.797.902 I print_info: causal attn           = 1
+0.00.797.903 I print_info: pooling type          = -1
+0.00.797.903 I print_info: rope type             = 0
+0.00.797.903 I print_info: rope scaling          = linear
+0.00.797.904 I print_info: freq_base_train       = 500000.0
+0.00.797.905 I print_info: freq_scale_train      = 1
+0.00.797.905 I print_info: freq_base_swa         = 500000.0
+0.00.797.906 I print_info: freq_scale_swa        = 1
+0.00.797.906 I print_info: n_embd_head_k_swa     = 128
+0.00.797.906 I print_info: n_embd_head_v_swa     = 128
+0.00.797.906 I print_info: n_rot_swa             = 128
+0.00.797.907 I print_info: n_ctx_orig_yarn       = 1048576
+0.00.797.907 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.797.907 I print_info: rope_finetuned        = unknown
+0.00.797.908 I print_info: model type            = 30B
+0.00.797.909 I print_info: model params          = 27.85 B
+0.00.797.909 I print_info: general.name          = Muse-Glimmer-1.5-30B
+0.00.797.910 I print_info: vocab type            = BPE
+0.00.797.910 I print_info: n_vocab               = 202048
+0.00.797.910 I print_info: n_merges              = 439802
+0.00.797.911 I print_info: BOS token             = 200000 '<|begin_of_text|>'
+0.00.797.911 I print_info: EOS token             = 200001 '<|end_of_text|>'
+0.00.797.911 I print_info: EOT token             = 200008 '<|eot|>'
+0.00.797.912 I print_info: PAD token             = 200018 '<|finetune_right_pad|>'
+0.00.797.912 I print_info: LF token              = 198 'Ċ'
+0.00.797.912 I print_info: EOG token             = 200001 '<|end_of_text|>'
+0.00.797.913 I print_info: EOG token             = 200008 '<|eot|>'
+0.00.797.913 I print_info: max token length      = 192
+0.00.797.938 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.01.849.976 I load_tensors: offloading output layer to GPU
+0.01.849.980 I load_tensors: offloading 51 repeating layers to GPU
+0.01.849.981 I load_tensors: offloaded 53/53 layers to GPU
+0.01.849.984 I load_tensors:   CPU_Mapped model buffer size =   721.42 MiB
+0.01.849.985 I load_tensors:        CUDA0 model buffer size = 14225.66 MiB
+0.09.368.584 I cmn  common_init_: added <|end_of_text|> logit bias = -inf
+0.09.368.591 I cmn  common_init_: added <|eot|> logit bias = -inf
+0.09.368.679 I llama_context: constructing llama_context
+0.09.368.691 I llama_context: n_seq_max             = 1
+0.09.368.691 I llama_context: n_ctx                 = 32768
+0.09.368.691 I llama_context: n_ctx_seq             = 32768
+0.09.368.692 I llama_context: n_batch               = 2048
+0.09.368.692 I llama_context: n_ubatch              = 512
+0.09.368.692 I llama_context: causal_attn           = 1
+0.09.368.693 I llama_context: flash_attn            = enabled
+0.09.368.693 I llama_context: kv_unified            = false
+0.09.368.696 I llama_context: freq_base             = 500000.0
+0.09.368.699 I llama_context: freq_scale            = 1
+0.09.368.699 I llama_context: n_rs_seq              = 0
+0.09.368.699 I llama_context: rs_replay             = false
+0.09.368.699 I llama_context: n_outputs_max         = 1
+0.09.368.700 I llama_context: n_outputs_max_per_seq = 1
+0.09.368.701 I llama_context: n_ctx_seq (32768) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+0.09.369.315 I llama_context:  CUDA_Host  output buffer size =     0.77 MiB
+0.09.369.317 I llama_kv_cache_iswa: creating non-SWA KV cache, size = 32768 cells
+0.09.380.526 I llama_kv_cache:      CUDA0 KV buffer size =   221.01 MiB
+0.09.380.535 I llama_kv_cache: size =  221.00 MiB ( 32768 cells,  13 layers,  1/1 seqs), K (q8_0):  110.50 MiB, V (q8_0):  110.50 MiB
+0.09.380.545 I llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+0.09.380.545 I llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 128
+0.09.382.377 I init_rotation:      CUDA0 rotation buffer size =     1.02 MiB
+0.09.383.189 I llama_kv_cache_iswa: creating     SWA KV cache, size = 2560 cells
+0.09.387.408 I llama_kv_cache:      CUDA0 KV buffer size =    51.83 MiB
+0.09.387.416 I llama_kv_cache: size =   51.80 MiB (  2560 cells,  39 layers,  1/1 seqs), K (q8_0):   25.90 MiB, V (q8_0):   25.90 MiB
+0.09.387.427 I llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+0.09.387.428 I llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 128
+0.09.388.875 I init_rotation:      CUDA0 rotation buffer size =     3.05 MiB
+0.09.392.895 I sched_reserve: reserving ...
+0.09.394.430 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.09.396.424 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.09.397.762 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.09.399.099 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.09.415.326 I sched_reserve:      CUDA0 compute buffer size =   190.57 MiB
+0.09.415.337 I sched_reserve:  CUDA_Host compute buffer size =    99.53 MiB
+0.09.415.340 I sched_reserve: graph: nodes = 2797, splits = 2, input objects = 4, input tensors = 12
+0.09.415.342 I sched_reserve: reserve took 22.40 ms, sched copies = 1
+0.09.415.501 I cmn          init: llama threadpool init, n_threads = 16
+0.09.415.518 I cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+0.09.737.961 I mtmd_model_loader: model name:   Muse-Glimmer-1.5-30B
+0.09.737.966 I mtmd_model_loader: description:
+0.09.737.967 I mtmd_model_loader: GGUF version: 3
+0.09.737.968 I mtmd_model_loader: alignment:    32
+0.09.737.969 I mtmd_model_loader: n_tensors:    810
+0.09.737.969 I mtmd_model_loader: n_kv:         22
+0.09.737.969 I
+0.09.737.971 I mtmd_model_loader: has vision encoder
+0.09.743.075 I load_hparams: projector:          muse-glimmer-1.5
+0.09.743.175 I load_hparams: n_embd:             1536
+0.09.743.176 I load_hparams: n_head:             16
+0.09.743.176 I load_hparams: n_ff:               8960
+0.09.743.176 I load_hparams: n_layer:            50
+0.09.743.177 I load_hparams: ffn_op:             gelu_quick
+0.09.743.177 I load_hparams: projection_dim:     6656
+0.09.743.177 I
+--- vision hparams ---
+0.09.743.178 I load_hparams: image_size:         896
+0.09.743.178 I load_hparams: patch_size:         14
+0.09.743.178 I load_hparams: has_llava_proj:     0
+0.09.743.179 I load_hparams: minicpmv_version:   0
+0.09.743.179 I load_hparams: n_merge:            2
+0.09.743.179 I load_hparams: n_wa_pattern: 0
+0.09.743.180 I load_hparams: image_min_pixels:   784
+0.09.743.180 I load_hparams: image_max_pixels:   802816
+0.09.743.181 W load_hparams: image max tokens is capped to 1024 by default, the model supports up to 4096
+0.09.743.182 W load_hparams: use --image-max-tokens to raise it, this needs more memory
+0.09.743.182 I
+0.09.743.185 I load_hparams: model size:         1587.15 MiB
+0.09.743.186 I load_hparams: metadata size:      0.28 MiB
+0.11.662.845 I mtmd_backends: using CUDA0 backend
+0.11.668.023 I get_dummy_batch: warmup with image size = 896 x 896
+0.11.671.336 I reserve_compute_meta: graph splits = 1, nodes = 1796
+0.11.671.464 I warmup: flash attention is enabled
+0.11.672.581 I mtmd_context:      CUDA0 compute buffer size =   262.45 MiB
+0.11.672.588 I mtmd_context:        CPU compute buffer size =    50.45 MiB
+0.11.672.594 I srv    load_model: loaded multimodal model, 'D:\llm-models\Muse-Glimmer-1.5-30B-GGUF\mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf'
+0.11.720.545 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.11.720.577 I spec common_specu: no implementations specified for speculative decoding
+0.11.720.582 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.11.720.586 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 32768
+0.11.720.627 I srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+0.11.720.627 I srv    load_model: use `--cache-ram 0` to disable the prompt cache
+0.11.720.628 I srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+0.11.720.631 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+0.11.720.670 I srv          init: idle slots will be saved to prompt cache upon starting a new task
+0.11.729.529 I srv          init: init: chat template, example_format: '<|start|>system<|message|>You are an open source large language model trained by Meta Superintelligence Labs
+
+Knowledge cutoff: 2026-02-28.
+
+Current date: 2026-12-19.
+
+You are a helpful assistant
+
+Reasoning strength: 512.
+
+Use the appropriate recipient for each message:
+
+- "self": private reasoning and tool planning.
+- "commentary": user-visible intermediate updates while the assistant will continue working, including messages sent to the user before or between tool calls.
+- "user": messages that end the assistant turn, such as a completed response or clarification question that waits for the user's reply; do not use for pre-tool updates or partial responses.
+
+# Valid recipients: "self", "commentary", "user".<|eot|><|start|>user<|message|>Hello<|eot|><|start|>assistant to=user<|message|>Hi there<|eot|><|start|>user<|message|>How are you?<|eot|><|start|>assistant'
+0.11.730.435 I srv          init: init: chat template, thinking = 1
+0.11.730.471 I srv          init: preserve_reasoning kwarg: true
+0.11.730.472 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.11.730.503 I srv  server_run_i: model loaded
+0.11.730.608 I srv  server_on_li: listening on http://localhost:18097
+0.11.730.679 I srv  update_slots: all slots are idle

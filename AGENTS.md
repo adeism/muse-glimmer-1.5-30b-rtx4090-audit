@@ -1,0 +1,256 @@
+# AGENTS.md — Muse Glimmer 1.5 30B RTX 4090 audit repo guide
+
+## Purpose
+
+This repository is the local audit of **Muse Glimmer 1.5 30B**
+(`meta-models/Muse-Glimmer-1.5-30B`, Unsloth Dynamic v3.1 GGUFs
+`unsloth/Muse-Glimmer-1.5-30B-GGUF`) on one **RTX 4090 24 GB** with **128 GB
+DDR5** under Windows 11. It compares the **4-bit `UD-Q4_K_XL`** and **5-bit
+`UD-Q5_K_XL`** quantizations with llama.cpp, recording measured throughput,
+memory, vision, quality checks, raw JSON/CSV, scripts, and caveats. Every
+number in the docs was measured on this machine unless marked upstream;
+conclusions must stay tied to logs and raw JSON.
+
+This repository is separate from the Qwen4/Swift and DeepSeek-V4.1 audits.
+Do not commit models or old audit artifacts here.
+
+## Language and style
+
+- **All tracked repository content must be in English** (docs, scripts,
+  comments, strings, JSON keys/text, CSV headers). Chat replies may be in
+  Indonesian if the user writes Indonesian.
+- Preserve measured numbers, tables, paths, and caveats exactly; never invent
+  or "fix" a measured value. Use English number formatting in prose.
+- Report raw measured values; record failures with error text and last
+  sampled VRAM/RAM; never fabricate numbers.
+
+## Hardware, model, and software context (as of 2026-12-19)
+
+- **Machine drift:** 4×32 GB Corsair DDR5-5200 modules running at **4000
+  MT/s**, display on the **RTX 4090** (1920×1080@60; Intel UHD 770 present
+  but idle), desktop idle VRAM **~1.1–1.3 GiB**. The user plans to restore
+  5200 MT/s + iGPU later; do not alter BIOS/display/RAM settings yourself,
+  and state which machine state a measurement came from.
+- **Model docs:** <https://unsloth.ai/docs/models/muse-glimmer>, Hugging Face
+  repo `unsloth/Muse-Glimmer-1.5-30B-GGUF` revision
+  `2f2d818a542e31d00203291df69713c8fbbf11bf` (last modified
+  2026-12-19T09:15:33Z). Meta card: `meta-models/Muse-Glimmer-1.5-30B`
+  (Apache 2.0, 30B dense vision model, 52 layers, hidden 6656, vocab 202,048,
+  1M+ context, sliding window 2048 on 39 local layers, 13 global layers,
+  text + image + video input, text output, DFlash-2 optional drafter).
+  Recommended sampling: `temperature=1.0`, `top_p=0.95`, `top_k=64`;
+  reasoning_effort `low` / `medium` / `high` / `xhigh` (default `xhigh`).
+- **Quant files** (all in `D:\llm-models\Muse-Glimmer-1.5-30B-GGUF\`):
+  - `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` — 15,686,273,120 bytes
+    (14.61 GiB / 15.69 GB), SHA-256
+    `638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa`
+    (converted from Meta's INT4 QAT checkpoint; Unsloth reports 99.90%
+    weights matching the trained values).
+  - `Muse-Glimmer-1.5-30B-UD-Q5_K_XL.gguf` — 21,777,060,128 bytes
+    (20.28 GiB / 21.78 GB), SHA-256
+    `875403b2b9fa8764ad62953b323f196814361ef3067f50e645f329f31869cb54`.
+  - `mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf` — 1,664,293,824 bytes
+    (1.55 GiB), SHA-256
+    `117d56155de6e58119cc05d29ec1a7a9870c27430ec519648c3323bd3179a629`
+    (exact conversion of Meta's INT4 vision projector per Unsloth docs).
+  - `dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf` — 1,883,987,232 bytes
+    (1.75 GiB), SHA-256
+    `06617fd223cfaaa9ced6eb06d926a63e28b91f3ddfe9601de39933203f0e4be9`
+    (optional DFlash-2 drafter; INT4 default).
+  - Optional BF16 mmproj (3,852,786,720 bytes) was not downloaded; docs use
+    Q4_K_M for INT4 models.
+- **Engine:** llama.cpp **b13510** (`1.2.0-dev`, build 13510, commit
+  `7ba3a0f95`, Clang 22.1.8 Windows x86_64), official Windows CUDA 12.4
+  release extracted to `C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin`
+  (includes `cudart-llama-bin-win-cuda-12.4-x64.zip` DLLs). b13510 includes
+  the December 18–19 Muse Glimmer 1.5 vision/video commits (#35153, #35170,
+  #35195). Do not substitute the older b13400/b13029 builds: they have no
+  Muse Glimmer support.
+- **Same GPU, other models (separate repos):** Qwen4/Swift Strata server on
+  `127.0.0.1:18099`; DeepSeek ISTA-DAS-Coder patched-free Strata server on
+  `:18097` (currently stopped, repo
+  `adeism/deepseek-v4.1-flash-1214-rtx4090-audit`); Basalt on `:18098`.
+  Only one engine/model on the GPU at a time. Port `18097` belongs to this
+  Muse audit while testing. Ports `8080`/`18080` are an unrelated WSL web app.
+- **OpenCode:** do not edit `C:\Users\MSI\.config\opencode\opencode.jsonc`
+  unless the user asks. The default remote model stays.
+
+## Repository layout / where to look first
+
+- `README.md` — summary, quant comparison, results table, quick start,
+  caveats.
+- `MUSE-GLIMMER-15-30B-2026-12.md` — full report: setup, method, per-cell
+  tables for both quants, vision results, engine-log evidence, limitations,
+  reproduction.
+- `scripts/bench_muse_glimmer.py` — benchmark client: smoke, identity,
+  decode, prefill+needle, six-problem reasoning across reasoning_effort arms,
+  thinking arithmetic probe, strict JSON, Python code execution, image vision
+  QA; 1 s GPU/RAM sampler; incremental JSON/CSV/samples.
+- `scripts/make_vision_asset.py` — deterministic generator for
+  `assets/vision-test.png` (code `48217` + red circle, blue square, green
+  triangle).
+- `scripts/start_muse_glimmer.ps1` — dry-run launcher (add `-Run`); writes
+  `logs/<label>-launch.json`, stdout/stderr logs and PID file; waits for
+  `/health`, `/v1/models`, VRAM threshold.
+- `scripts/stop_muse_glimmer.ps1` — verifies PID is this llama-server from
+  the b13510 bin dir, stops it, waits for port clear and idle VRAM.
+- `assets/vision-test.png` — deterministic vision QA image (15 KB).
+- `results/muse-glimmer-2026-12/` — raw per-quant JSON/CSV/samples, launch
+  configs and evidence logs. Final: `muse-q4_k_xl-ctx32768-20261219-201557.*`
+  and `muse-q5_k_xl-ctx32768-20261219-201203.*` (+ `-engine.txt`, `-load.txt`,
+  `-launch.json`); DFlash probes `muse-q4_k_xl-dflash-decode-20261219-202010.*`
+  and `muse-q5_k_xl-dflash-decode-20261219-202100.*` (+ launch/engine logs);
+  preliminary Q5 runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
+  `muse-q5_k_xl-xhigh-probe-20261219-201033.*`. Never overwrite old results;
+  add timestamped descriptive files.
+- `logs/` (gitignored) — local server stdout/stderr logs, PID files.
+- `AGENTS.md` — workspace guide for future sessions.
+
+## Measured results summary (2026-12-19, llama.cpp b13510)
+
+Same config both quants: 32,768 context, q8_0 K/V, flash-attn on, all 53/53
+layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
+512, port 18097; sampling temp 1.0/top_p 0.95/top_k 64/seed 42,
+`reasoning_effort=low` unless noted.
+
+- **Decode (128 tok ×3, no drafter):** Q4 **53.42 / 53.44 / 53.35 tok/s**
+  (mean 53.40); Q5 **41.01 / 41.03 / 41.03 tok/s** (mean 41.02). Q4 +30.2%.
+- **Prefill + needle (actual prompt tokens 564 / 1,633 / 5,885 / 22,719):**
+  Q4 **2,378 / 2,961 / 3,464 / 3,471 tok/s**; Q5 **2,067 / 2,850 / 3,175 /
+  3,189 tok/s**; all 4/4 returned `48217`.
+- **Quality:** six-problem reasoning `low` both 6/6 (Q4 773 tok / 14.73 s;
+  Q5 907 tok / 22.38 s); `xhigh` `max_tokens=8192` both 6/6 (Q4 7,633 tok /
+  146.20 s; Q5 5,050 tok / 125.01 s; same exact answer JSON
+  `{"A":401,"B":4,"C":269,"D":385,"E":115,"F":89}`); thinking 17×23 `xhigh`
+  both `391` (Q4 116 tok / 2.30 s; Q5 151 tok / 3.81 s); strict JSON valid
+  both; Python `is_prime` 6/6 both; vision PNG QA 4/4 both (Q4 239 tok /
+  5.13 s; Q5 99 tok / 3.01 s). Identity prompt: both said
+  `"I am Muse Spark, developed by Meta."` (raw observed).
+- **Memory:** Q4 peak VRAM **18,064 MiB / min free 6,075 MiB**, llama WS
+  peak 16,056 MiB, RAM peak 49.0 GiB used / 78.7 GiB avail, power 451.6 W /
+  74 °C; Q5 peak VRAM **23,248 MiB / min free 891 MiB**, WS peak 21,460 MiB,
+  RAM peak 54.6 GiB used / 73.1 GiB avail, power 450.8 W / 75 °C. Desktop
+  idle ~1.05 GiB. Load ready Q4 11.73 s, Q5 15.81 s. Load logs:
+  `print_info: arch = muse-glimmer`, file sizes 14.60 GiB (Q4, 4.50 BPW) and
+  20.27 GiB (Q5, 6.25 BPW), params 27.85 B, n_layer 52, n_embd 6656, n_head
+  32, n_head_kv 2, n_swa 2048, n_ctx_train 1,048,576, n_vocab 202,048;
+  `CUDA0 model buffer` 14,225.66 MiB (Q4) / 19,393.00 MiB (Q5), `CPU_Mapped
+  model buffer` 721.42 / 1,362.69 MiB; non-SWA KV 221.01 MiB (32,768 cells,
+  13 layers) + SWA KV 51.83 MiB (2,560 cells, 39 layers); CUDA0 compute
+  190.57 MiB; mmproj CUDA0 compute 262.45 MiB; mmproj default image cap 1024
+  (model supports 4096 via `--image-max-tokens`); vision prompt = 933 tokens.
+- **DFlash-2 probe (3×128 decode only):** Q4 + drafter 99.31 / 118.79 / 91.32
+  tok/s (mean 103.14; 1.93×; accepted 79/138, 85/125, 72/164 = 236/427
+  55.3%; peak VRAM 20,408 MiB / 3,731 free; ready 14.56 s; drafter on GPU,
+  mmproj on GPU). Q5 + drafter with `--no-mmproj-offload`: 69.30 / 75.78 /
+  94.42 tok/s (mean 79.83; 1.95×; accepted 71/166, 74/159, 85/123 = 230/448
+  51.3%; peak VRAM 23,490 MiB / 649 free; ready 17.96 s; distinct config).
+  Both logs note `draft-dflash2 n_max=3`, block_size=16, mask 201818,
+  n_extract=5 and a benign memory-fit warning (`dflash requires ctx_other to
+  be set`). Vision/quality not retested with DFlash; aggregate acceptance
+  only (server does not print per-position).
+- Do not treat the 4096-token `xhigh` truncation in the preliminary Q5 run
+  (`200716`) as quality: final arms use 8192 and finish with `stop`.
+- Full report: `MUSE-GLIMMER-15-30B-2026-12.md`; README summary in sync.
+
+## Benchmark protocol (mandatory for new measurements)
+
+1. **One server at a time.** Check free port, stop other GPU servers only
+   when allowed, verify idle VRAM (desktop ~1.1–1.3 GiB), record it. Do not
+   leave servers running unless the task is to leave one for the user.
+2. **Controlled A/B for quants:** same llama.cpp b13510 build, same mmproj,
+   same context/KV/sampling/prompts; change only the model quant
+   (`UD-Q4_K_XL` vs `UD-Q5_K_XL`). If Q5 needs a different offload/context
+   to fit 24 GB VRAM, record the exact difference and do not label the
+   comparison as single-variable.
+3. **Sampling:** Muse recommended `temperature=1.0`, `top_p=0.95`,
+   `top_k=64`, `seed=42`; request `chat_template_kwargs.reasoning_effort`
+   explicitly (`low` for fast cells; arms `low` and `xhigh` for the
+   six-problem suite; `xhigh` for the thinking probe unless documented
+   otherwise). Muse's template has no "off" value (only low/medium/high/xhigh).
+4. **Throughput cells:** unique random nonce in prompt, `cache_prompt=false`,
+   explicit sampling, completion token cap and finish_reason recorded.
+   Decode cells default 128 tokens × 3; prefill cells use the client's
+   needle-in-haystack prompt and record actual prompt tokens.
+5. **Readiness:** wait for `/health` 200, `/v1/models`, VRAM threshold
+   (≥ 15 GiB), 2 s pause. On this PC server load takes tens of seconds; do not
+   rely on `/health` alone before weights are ready.
+6. **Cross-check logs:** llama.cpp writes logs to stderr; check model load,
+   KV cache size, GPU/CPU layer placement (`CUDA0` buffers, CPU layers),
+   context, offload, DFlash/draft acceptance (if enabled), and context
+   overflow. Save logs under `logs/` and reference exact commands.
+7. **VRAM/RAM:** 1 s `nvidia-smi` + psutil sampler; report peak/min and
+   whether figures include the desktop; RAM is `total - available`.
+8. **Quality:** smoke token, identity, six-problem JSON exact answers
+   (`{"A":401,"B":4,"C":269,"D":385,"E":115,"F":89}`), thinking 17×23=`391`,
+   strict JSON 3-city array, Python `is_prime` 6 cases, vision JSON with code
+   `48217` and shapes. Record failures verbatim; do not hide bad answers.
+9. **Noise rule:** differences below 5% are noise; report ranges/means
+   (n=3 decode) and label single-sample cells as indicative. Record FAIL with
+   error and last sampled memory if crash/OOM.
+10. **Keep artifacts:** raw JSON/CSV/samples in `results/`, never edit
+    measured values to fit prose; copy launch JSON and key log evidence.
+
+## Local server start/stop
+
+- Start Q4 (dry run first; add `-Run`):
+  `.\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run`
+- Start Q5:
+  `.\scripts\start_muse_glimmer.ps1 -Quant Q5_K_XL -Context 32768 -Run`
+  (add `-GpuLayers N`, `-NoMmapProjOffload`, `-ExtraArgs '...'`, `-Dflash`
+  when needed; record the exact launch JSON written under `logs/`).
+- Stop:
+  `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
+  (replace quant/context in the label to match the running server).
+- Server logs: `logs/<label>-stdout.log` (server stdout) and
+  `logs/<label>-stderr.log` (llama.cpp errors/logs); PID file
+  `logs/<label>.pid`; launch config `logs/<label>-launch.json`.
+- **Currently running (at end of 2026-12-19 audit):** Q4_K_XL baseline on
+  port 18097, PID 30884, alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context,
+  no DFlash, q8_0 KV, mmproj GPU; ~17.9 GiB VRAM used / ~6.2 GiB free. The
+  DeepSeek ISTA-DAS-Coder server and Swift server `:18099` are stopped. Stop
+  Muse (Q4) with
+  `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
+  before starting any other GPU server (DeepSeek `:18097`, Swift `:18099`,
+  Basalt `:18098`). Do not restart them unless asked.
+
+## Benchmark client usage
+
+```powershell
+$py = 'python'   # or D:\Strata0213\terminal\current\python\python.exe (psutil/Pillow)
+& $py scripts\bench_muse_glimmer.py `
+  --url http://127.0.0.1:18097 --model muse-glimmer-1.5-30b-ud-q4_k_xl `
+  --engine-label "llama.cpp-b13510-Muse-Glimmer-1.5-30B-UD-Q4_K_XL-32K" `
+  --config logs\<label>-launch.json --server-log logs\<label>-stderr.log `
+  --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
+  --llama-pid <server pid> --tests smoke,identity,decode,prefill,reasoning,thinking,json,code,vision `
+  --decode-reps 3 --decode-max-tokens 128 --prefill-targets 512 2048 8192 `
+  --reasoning-arms low,xhigh --reasoning-max-tokens 4096 `
+  --out results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
+```
+
+## Pre-commit checks
+
+1. Parse every `results/**/*.json` (UTF-8 BOM via `utf-8-sig`) and validate
+   CSV files.
+2. Parse modified PowerShell files with PowerShell's parser.
+3. `python -m py_compile` modified Python scripts.
+4. Scan tracked `.md`, `.ps1`, `.py`, `.json`, `.csv`, `.txt` files for
+   residual Indonesian words; all tracked content must be English.
+5. `git diff --check` (and `--cached --check`); ensure models, `logs/`, and
+   gitignored artifacts are not staged.
+6. Confirm `git status` shows only intended changes; commit on `main` and
+   push to `origin main`; verify the pushed hash with `git ls-remote`.
+7. Commit messages in English, concise and descriptive. Do not force-push.
+
+## Git
+
+- Branch `main`; remote `origin`
+  (`https://github.com/adeism/muse-glimmer-1.5-30b-rtx4090-audit.git`).
+- **Always use GitHub account `adeism` for this repo.** A repo-local
+  credential helper (`.git/gh-adeism-credential.ps1`, wired through
+  repo-local `credential.https://github.com.helper`) requests a token with
+  `gh auth token --user adeism`; do not rely on the globally active `gh`
+  account.
+- Do not restart/stop unrelated user processes or modify VRAM/system/BIOS
+  settings outside the requested task.

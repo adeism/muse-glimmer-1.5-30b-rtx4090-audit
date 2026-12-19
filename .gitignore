@@ -1,0 +1,23 @@
+# --- secrets ---------------------------------------------------------------
+api-key.txt
+*.key
+.env
+.env.*
+
+# --- machine-specific / large artifacts ------------------------------------
+# These never belong in the repo: they are per-machine, huge, or both.
+models/
+logs/
+*.gguf
+*.bin
+*.safetensors
+*.log
+*.err
+*.pid
+
+# --- transient -------------------------------------------------------------
+__pycache__/
+*.pyc
+*.tmp
+Thumbs.db
+desktop.ini
