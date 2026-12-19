@@ -17,6 +17,7 @@ Sources:
 - [Basalt-RTX40 CUDA 13 rebuild and 64K–260K sweep](basalt-cuda13.md)
 - [Strata bring-up playbook](strata-bringup.md)
 - Raw evidence: `results/muse-glimmer-2026-12/`
+- Sibling audits on the same RTX 4090: [Qwen4-35B-A3B](https://github.com/adeism/qwen4-35b-a3b-rtx4090-audit), [DeepSeek-V4.1-Flash-1214](https://github.com/adeism/deepseek-v4.1-flash-1214-rtx4090-audit)
 
 ---
 

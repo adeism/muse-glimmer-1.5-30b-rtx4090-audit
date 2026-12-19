@@ -11,7 +11,8 @@ memory, vision, quality checks, raw JSON/CSV, scripts, and caveats. Every
 number in the docs was measured on this machine unless marked upstream;
 conclusions must stay tied to logs and raw JSON.
 
-This repository is separate from the Qwen4/Swift and DeepSeek-V4.1 audits.
+This repository is separate from the sibling audits: Qwen4-35B-A3B/Swift
+(<https://github.com/adeism/qwen4-35b-a3b-rtx4090-audit>) and DeepSeek-V4.1-Flash-1214 (<https://github.com/adeism/deepseek-v4.1-flash-1214-rtx4090-audit>).
 Do not commit models or old audit artifacts here.
 
 ## Language and style
