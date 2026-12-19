@@ -290,6 +290,45 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
   `PRESETS-2026-12.md`; Basalt test `BASALT-2026-12-19.md`; README summary
   in sync.
 
+## Context standard for all testing (updated 2026-12-19)
+
+All new tests in the three audit repos (`qwen4-35b-a3b-rtx4090-audit`,
+`deepseek-v4.1-flash-1214-rtx4090-audit`,
+`muse-glimmer-1.5-30b-rtx4090-audit`) use one canonical context ladder and
+reporting rule:
+
+- **Canonical tiers (tokens):** `32,768` (32K fallback), `65,536` (64K),
+  `131,072` (128K), `262,144` (256K); optional extension **`524,288` (512K)**
+  only when the model/engine documents 512K+ support and VRAM/RAM fits with
+  headroom.
+- **Default test context:** use **262,144** wherever the model fits on this
+  24 GB RTX 4090 with at least ~1 GiB VRAM free after load and the engine
+  supports it. If it does not fit, use the highest canonical tier that fits,
+  record the chosen tier and reason (`standard_context_tier`), and never
+  silently downgrade context inside a comparison.
+- **Long-context sweep:** every new model/engine validation must test the
+  available canonical depths at approximately **64K, 128K and 256K actual
+  prompt tokens** (512K only for a 524,288 config), using the same
+  needle-in-a-haystack / code-QA prompt set and recording actual
+  prompt/completion tokens. Configured `--max-context` is a cap, not a tested
+  depth: record both.
+- **Same context across arms:** all quants, engines, presets or settings in a
+  comparison table or A/B must run at the same canonical context tier and the
+  same KV/sampling settings. If one arm needs a lower tier to fit, split the
+  table, label the difference, and do not call it single-variable.
+- **Metadata/artifacts:** every launch config, raw JSON/CSV and report row
+  records configured context, canonical tier, actual prompt tokens, KV type
+  and max output. Historical results keep their original measured contexts and
+  are not rewritten or relabelled.
+- **Repo exceptions (measured/current):** Q4 llama.cpp/Q4-DFlash fit
+  **262,144** in the long-context preset (`long-context-q4`); Q5 with GPU
+  mmproj uses 32,768 and Q5 CPU-mmproj long-context uses 131,072. Legacy
+  baseline/preset rows keep their recorded 32,768/131,072/262,144 contexts;
+  new validation tests should use the 262,144 default where the config fits,
+  and the Basalt/CUDA sweep reports configured context plus actual prompt
+  tokens at ~64K/128K/~256K. OpenCode option context limits remain matched to
+  their server preset.
+
 ## Benchmark protocol (mandatory for new measurements)
 
 1. **One server at a time.** Check free port, stop other GPU servers only
