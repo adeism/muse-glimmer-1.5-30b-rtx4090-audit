@@ -3,14 +3,74 @@
 # stopping; waits for the port to clear and VRAM to return to idle.
 param(
     [string]$Label = 'muse-glimmer-q4_k_xl-ctx32768',
-    [int]$Port = 18097,
+    [int]$Port = 0,
     [int]$IdleMaxMiB = 3000,
     [int]$WaitSeconds = 90,
     [string]$LogsDir = '',
-    [string]$LlamaDir = 'C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin'
+    [string]$LlamaDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
+
+# --- Portable config resolution: CLI > env > scripts/config.local.json > error ---
+$configPath = Join-Path $PSScriptRoot 'config.local.json'
+$localCfg = $null
+if (Test-Path $configPath) {
+    try {
+        $localCfg = Get-Content -Path $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+        throw "Invalid JSON in $configPath : $($_.Exception.Message)"
+    }
+}
+
+function Get-LocalConfigValue {
+    param($Config, [string]$Key)
+    if ($null -eq $Config) { return $null }
+    $prop = $Config.PSObject.Properties[$Key]
+    if ($null -eq $prop) { return $null }
+    return $prop.Value
+}
+
+function Resolve-ConfigString {
+    param(
+        [bool]$HasCli,
+        [string]$CliValue,
+        [string]$EnvName,
+        [string]$ConfigKey,
+        [string]$FallbackKey,
+        [string]$ExampleKey,
+        [string]$ParamName,
+        [string]$DefaultValue = ''
+    )
+    if ($HasCli -and -not [string]::IsNullOrWhiteSpace($CliValue)) { return $CliValue }
+    if ($EnvName) {
+        $envValue = [Environment]::GetEnvironmentVariable($EnvName)
+        if (-not [string]::IsNullOrWhiteSpace($envValue)) { return $envValue }
+    }
+    $cfgValue = Get-LocalConfigValue -Config $localCfg -Key $ConfigKey
+    if ($null -ne $cfgValue -and -not [string]::IsNullOrWhiteSpace([string]$cfgValue)) { return [string]$cfgValue }
+    if ($FallbackKey) {
+        $fallback = Get-LocalConfigValue -Config $localCfg -Key $FallbackKey
+        if ($null -ne $fallback -and -not [string]::IsNullOrWhiteSpace([string]$fallback)) {
+            return (Split-Path -Parent ([string]$fallback))
+        }
+    }
+    if (-not [string]::IsNullOrWhiteSpace($DefaultValue)) { return $DefaultValue }
+    $how = "Copy scripts/config.example.json to scripts/config.local.json and set '$ExampleKey'"
+    if ($EnvName) { $how += ", or set environment variable $EnvName" }
+    $how += ", or pass -$ParamName"
+    throw "Missing $ParamName. $how (config path checked: $configPath)."
+}
+
+$LlamaDir = Resolve-ConfigString -HasCli ($PSBoundParameters.ContainsKey('LlamaDir')) -CliValue $LlamaDir `
+    -EnvName 'LLAMA_BIN_DIR' -ConfigKey 'llama_bin_dir' -FallbackKey 'llama_server_bin' `
+    -ExampleKey 'llama_bin_dir (or llama_server_bin)' -ParamName 'LlamaDir'
+$resolvedPortText = Resolve-ConfigString -HasCli ($PSBoundParameters.ContainsKey('Port')) -CliValue $(if ($Port -gt 0) { [string]$Port } else { '' }) `
+    -EnvName 'MUSE_PORT' -ConfigKey 'default_port' -ExampleKey 'default_port' -ParamName 'Port' `
+    -DefaultValue '18097'
+$Port = [int]$resolvedPortText
+if ($Port -lt 1 -or $Port -gt 65535) { throw "Invalid Port '$resolvedPortText'." }
+
 if (-not $LogsDir) { $LogsDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'logs' }
 $pidPath = Join-Path $LogsDir "$Label.pid"
 if (-not (Test-Path $pidPath)) { throw "Missing PID file: $pidPath" }

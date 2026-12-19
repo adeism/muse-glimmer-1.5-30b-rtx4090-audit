@@ -66,8 +66,8 @@ Do not commit models or old audit artifacts here.
   the December 18–19 Muse Glimmer 1.5 vision/video commits (#35153, #35170,
   #35195). Do not substitute the older b13400/b13029 builds: they have no
   Muse Glimmer support.
-- **Basalt-RTX40 (tested 2026-12-19, reports `BASALT-2026-12-19.md`,
-  `BASALT-CUDA13-2026-12-19.md`):** upstream `jesdga95/basalt` **v0.10.0**
+- **Basalt-RTX40 (tested 2026-12-19, reports `docs/engines/basalt-rtx40.md`,
+  `docs/engines/basalt-cuda13.md`):** upstream `jesdga95/basalt` **v0.10.0**
   adds Muse Glimmer 1.5 but targets Blackwell (`sm_120`/`sm_121`) only. Tests
   used Ada fork source clone `D:\basalt-rtx40\src\basalt-rtx40-main` at commit
   `143e1d22007b6f51ffa5b70cf42ecd37fa016f8a` (merged PR #65 = upstream 0.10.0 +
@@ -117,28 +117,37 @@ Do not commit models or old audit artifacts here.
   `opencode debug config`, `opencode models` (lists all four), `opencode
   reload`, and smoke `opencode run --standalone --auto -m strata-muse/muse-q4kxl-32k "Reply with exactly: MUSE_OPENCODE_OK"`
   (also `#low` variant). Do not edit `opencode.jsonc` further unless asked.
-  Details: `REAL-PROMPTS-2026-12.md`, `PRESETS-2026-12.md`.
+  Details: `docs/real-prompts.md`, `docs/presets.md`.
 
 ## Repository layout / where to look first
 
 - `README.md` — summary, quant comparison, results table, quick start,
   caveats.
-- `MUSE-GLIMMER-15-30B-2026-12.md` — full report: setup, method, per-cell
+- `docs/full-audit.md` — full report: setup, method, per-cell
   tables for both quants, vision results, engine-log evidence, limitations,
   reproduction.
-- `USE-CASES-2026-12.md` — per-use-case configuration recommendations and
+- `docs/use-cases.md` — per-use-case configuration recommendations and
   follow-up validation (effort sweep, tool calling, code2, video, 262K/131K
   long context, DFlash validation).
-- `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompts
+- `docs/real-prompts.md` — real coding/screenshot/long-codebase prompts
   and OpenCode options (`strata-muse/muse-q4kxl-32k`, `muse-q4kxl-262k`,
   `muse-q5kxl-32k`, `muse-q5kxl-131k`).
-- `PRESETS-2026-12.md` — six server presets (`-Preset`), client settings by
-  use case, OpenCode option mapping and validation.
-- `BASALT-2026-12-19.md` — Basalt-RTX40 Muse Glimmer 1.5 NVFP4 test
+- `docs/presets.md` — six server presets (`-Preset`), portable config setup,
+  client settings by use case, OpenCode option mapping and validation.
+- `docs/engines/comparison-matrix.md` — cross-engine support/readiness,
+  controlled vs engine-native performance, context curve matrix (with
+  `TBD (Calibrated Sweep Pending)` rows), 24 GB sweet-spot/VRAM cliff probes,
+  fairness and correctness gate rules.
+- `docs/engines/strata-bringup.md` — 5-part Strata bring-up playbook
+  (`TBD (Pending Bring-Up)`).
+- `patches/README.md` — minimal patch naming/generate/apply conventions and
+  patch index.
+- `LICENSE` — MIT for scripts/patches; CC BY 4.0 for reports/measurement data.
+- `docs/engines/basalt-rtx40.md` — Basalt-RTX40 Muse Glimmer 1.5 NVFP4 test
   (CUDA 12.9 build): upstream `jesdga95/basalt` reference check, build
   provenance, `basalt-bench` spec0/spec16, server suite, video FFmpeg setup,
   real prompts, long context and caveats.
-- `BASALT-CUDA13-2026-12-19.md` — CUDA 13.0.88 rebuild, same-source parity,
+- `docs/engines/basalt-cuda13.md` — CUDA 13.0.88 rebuild, same-source parity,
   server suite, real prompts, and 64K–260K actual-token context sweep under
   the context standard.
 - `scripts/bench_muse_glimmer.py` — benchmark client: smoke, identity,
@@ -154,11 +163,22 @@ Do not commit models or old audit artifacts here.
   triangle).
 - `scripts/make_video_asset.py` — deterministic generator for
   `assets/video-test.mp4` (3 s, code `73915`, 30 frames, H.264).
+- `scripts/config.example.json` — portable config template for paths/ports;
+  copy to `scripts/config.local.json` (gitignored). PowerShell resolution:
+  CLI parameter > env (`LLAMA_BIN_DIR`, `MUSE_MODELS_DIR`, `MUSE_PORT`,
+  `MUSE_HOST`) > `scripts/config.local.json` > actionable error.
+- `scripts/run_cross_engine_eval.py` — stdlib-only OpenAI-compatible
+  correctness gate (identity/template, 17×23, strict JSON, `is_prime` 6/6,
+  3-run decode); `--engine` picks output dir `results/muse-glimmer-2026-12/<engine>/`.
+- `scripts/run_context_sweep.py` — stdlib-only calibrated context sweep
+  (`4K–256K`, 90–95% fill target, filled-context decode, warm prefix + 1K
+  append, 3-depth multi-needle; JSON + Markdown summaries).
 - `scripts/start_muse_glimmer.ps1` — dry-run launcher (add `-Run`); writes
   `logs/<label>-launch.json`, stdout/stderr logs and PID file; waits for
-  `/health`, `/v1/models`, VRAM threshold.
+  `/health`, `/v1/models`, VRAM threshold; resolves portable config.
 - `scripts/stop_muse_glimmer.ps1` — verifies PID is this llama-server from
-  the b13510 bin dir, stops it, waits for port clear and idle VRAM.
+  the b13510 bin dir, stops it, waits for port clear and idle VRAM; resolves
+  portable config.
 - `assets/vision-test.png` — deterministic vision QA image (14,975 bytes,
   sha256 `be599024…ed52911`).
 - `assets/video-test.mp4` — deterministic 3 s video QA clip (11,578 bytes,
@@ -188,6 +208,8 @@ Do not commit models or old audit artifacts here.
   runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
   `muse-q5_k_xl-xhigh-probe-20261219-201033.*`. Never overwrite old results;
   add timestamped descriptive files.
+- `results/muse-glimmer-2026-12/strata/` — reserved Strata slot (README only;
+  no measured results yet; pending bring-up).
 - `logs/` (gitignored) — local server stdout/stderr logs, PID files.
 - `AGENTS.md` — workspace guide for future sessions.
 
@@ -236,7 +258,7 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
   only (server does not print per-position).
 - Do not treat the 4096-token `xhigh` truncation in the preliminary Q5 run
   (`200716`) as quality: final arms use 8192 and finish with `stop`.
-- **Follow-up tests (2026-12-19; full playbook `USE-CASES-2026-12.md`):**
+- **Follow-up tests (2026-12-19; full playbook `docs/use-cases.md`):**
   - Decode 256-token ×3: Q4 53.50 mean, Q5 41.00 mean; Q4-DFlash 97.42 mean
     (accepted 451/933 = 48.3%); Q5-DFlash-CPUproj 82.39 mean
     (accepted 467/889 = 52.5%).
@@ -264,7 +286,7 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     20,346 MiB / 3,793 free. Q5-DFlash-CPUproj subset passes except one
     reasoning-low sample 5/6 (`D=3025`), CPU vision 20.24 s, peak 23,602 MiB
     / 537 free. Treat Q5 DFlash as experimental.
-  - Real prompts (`REAL-PROMPTS-2026-12.md`): executed JSONL log-analyzer
+  - Real prompts (`docs/real-prompts.md`): executed JSONL log-analyzer
     coding task passed on Q4 low (12.72 s, 653 tok), Q4 high (52.37 s, 2,741
     tok), Q4-DFlash (6.27 s, 811 tok), Q5 low (19.30 s, 776 tok); real
     screenshot QA 4/4 on all (Q4 low 3.96 s, high 11.36 s, Q4-DFlash 2.10 s,
@@ -272,14 +294,14 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     Q4 262K 25.59 s / 3,180 tok/s prefill, Q5 131K CPUproj 31.99 s / 2,941
     tok/s. OpenCode options added, debug/models/reload/smoke (default and
     `#low`) all exit 0 with expected text.
-  - Presets (`PRESETS-2026-12.md`): `start_muse_glimmer.ps1 -ListPresets`
+  - Presets (`docs/presets.md`): `start_muse_glimmer.ps1 -ListPresets`
     shows six presets (`chat-fast`, `coding-fast`, `quality-q5`,
     `long-context-q4`, `long-context-q5`, `q5-dflash-experimental`); all six
     dry-run cleanly, conflict guard works, and `-Preset coding-fast -Run`
     actually started/stopped (PID 62952, launch JSON preset=coding-fast,
     dflash=true, ctx=32768). OpenCode now lists four `strata-muse/*` options;
     final config 11,209 bytes, backups 7,766 (pre-Muse) and 8,848 (pre-presets).
-  - Basalt-RTX40 test (`BASALT-2026-12-19.md`): self-built source
+  - Basalt-RTX40 test (`docs/engines/basalt-rtx40.md`): self-built source
     `143e1d220` (upstream 0.10.0 + PR #65 Ada port, CUDA 12.9; upstream tag
     v0.10.0 is Blackwell-only; pack SHA-256 matches upstream
     `jesdga/Muse-Glimmer-1.5-Basalt`). `basalt-bench` spec16: conv 146.01,
@@ -294,7 +316,7 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     screenshot 4/4 2.16 s, long 67,429-token 262K context 5/5 28.12 s
     (prefill 2,610.0, decode 191.1 tok/s); VRAM 18,923 MiB used / 5,216 free
     at 32K load, suite peak 19,143 / 4,996, 262K long 19,535 / 4,604.
-  - Basalt CUDA 13 + 64K–260K context (`BASALT-CUDA13-2026-12-19.md`):
+  - Basalt CUDA 13 + 64K–260K context (`docs/engines/basalt-cuda13.md`):
     rebuilt source `143e1d220` with CUDA 13.0.88 / cuBLAS 13.0.2 (doctor
     clean). Engine spec16 conv/struct/prose 145.60/546.66/108.02 tok/s; spec0
     49.69/48.81/49.74; pp16384 3,054.46 (within noise vs 12.9). Server at
@@ -309,10 +331,10 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     157.66 s; all needle ✓, cache_n=0, 512 max tokens; peak 21,265 MiB used /
     2,874 free at 259,995; RAM peak 44.84 GiB. Restored final server is
     llama.cpp Q4-32K PID 57160 (Basalt stopped, port 18098 clear).
-- Full report: `MUSE-GLIMMER-15-30B-2026-12.md`; playbook
-  `USE-CASES-2026-12.md`; real prompts `REAL-PROMPTS-2026-12.md`; presets
-  `PRESETS-2026-12.md`; Basalt tests `BASALT-2026-12-19.md`,
-  `BASALT-CUDA13-2026-12-19.md`; README summary in sync.
+- Full report: `docs/full-audit.md`; playbook
+  `docs/use-cases.md`; real prompts `docs/real-prompts.md`; presets
+  `docs/presets.md`; Basalt tests `docs/engines/basalt-rtx40.md`,
+  `docs/engines/basalt-cuda13.md`; README summary in sync.
 
 ## Context standard for all testing (updated 2026-12-19)
 
@@ -396,6 +418,10 @@ reporting rule:
 
 ## Local server start/stop
 
+- First-time config: `Copy-Item .\scripts\config.example.json .\scripts\config.local.json`
+  and set `llama_server_bin` / `llama_bin_dir`, `models_dir` (and optional
+  `long_corpus_file`). `-ListPresets` works without config; dry-run/start/stop
+  need it (or explicit flags/env). See `docs/presets.md`.
 - Start Q4 (dry run first; add `-Run`):
   `.\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run`
 - Start a preset (dry run without `-Run`; `-ListPresets` lists all six;
@@ -403,7 +429,7 @@ reporting rule:
   `.\scripts\start_muse_glimmer.ps1 -Preset coding-fast -Run`
   (`chat-fast`, `coding-fast`, `quality-q5`, `long-context-q4`,
   `long-context-q5`, `q5-dflash-experimental`; field/use-case mapping in
-  `PRESETS-2026-12.md`).
+  `docs/presets.md`).
 - Start Q5:
   `.\scripts\start_muse_glimmer.ps1 -Quant Q5_K_XL -Context 32768 -Run`
   (add `-GpuLayers N`, `-NoMmapProjOffload`, `-ExtraArgs '...'`, `-Dflash`
@@ -433,10 +459,21 @@ reporting rule:
   Stop all `basalt.exe`/Python processes matching port 18098 afterwards
   (`basalt serve` spawns Python + engine children); wait for idle VRAM
   (~1.2 GiB desktop in the latest runs). Exact logs/commands in
-  `BASALT-CUDA13-2026-12-19.md`; old CUDA 12.9 binaries are in
+  `docs/engines/basalt-cuda13.md`; old CUDA 12.9 binaries are in
   `D:\basalt-rtx40\bin-cuda12.9`.
 
 ## Benchmark client usage
+
+Cross-engine correctness gate and calibrated context sweep (stdlib Python,
+any OpenAI-compatible server; save in engine subdirectory):
+
+```powershell
+python scripts\run_cross_engine_eval.py --engine llamacpp --base-url http://127.0.0.1:18097 --model muse-glimmer-1.5-30b-ud-q4_k_xl
+python scripts\run_context_sweep.py --engine llamacpp --dry-run
+python scripts\run_context_sweep.py --engine llamacpp --base-url http://127.0.0.1:18097 --model muse-glimmer-1.5-30b-ud-q4_k_xl --full-ladder
+```
+
+llama.cpp full benchmark client:
 
 ```powershell
 $py = 'python'   # or D:\Strata0213\terminal\current\python\python.exe (psutil/Pillow)

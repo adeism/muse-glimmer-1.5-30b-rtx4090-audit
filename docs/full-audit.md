@@ -25,15 +25,15 @@ re-tested in that tight DFlash configuration.
 Primary comparison below is **no-drafter, same configuration for both quants**.
 Full raw JSON/CSV/samples and logs are in `results/muse-glimmer-2026-12/`.
 
-**Use-case playbook and follow-up tests:** [USE-CASES-2026-12.md](USE-CASES-2026-12.md)
+**Use-case playbook and follow-up tests:** [use-cases.md](use-cases.md)
 adds per-use-case recommendations and the validation runs below (effort sweep,
 tool calling, second code task, video, 262K/131K context, DFlash quality and
 extended decode). Real-prompt tests and the OpenCode options are in
-[REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md); launch presets and client
-settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md). Cross-engine
+[real-prompts.md](real-prompts.md); launch presets and client
+settings are in [presets.md](presets.md). Cross-engine
 Basalt-RTX40 test (Muse Glimmer 1.5 NVFP4, RTX 4090, upstream reference check):
-[BASALT-2026-12-19.md](BASALT-2026-12-19.md); CUDA 13 rebuild and 64K–260K
-context sweep: [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
+[engines/basalt-rtx40.md](engines/basalt-rtx40.md); CUDA 13 rebuild and 64K–260K
+context sweep: [engines/basalt-cuda13.md](engines/basalt-cuda13.md).
 
 ## Machine and software state
 
@@ -397,7 +397,7 @@ vision were not retested with DFlash enabled.
 
 ## Follow-up use-case testing (2026-12-19)
 
-Detailed recommendations are in [USE-CASES-2026-12.md](USE-CASES-2026-12.md);
+Detailed recommendations are in [use-cases.md](use-cases.md);
 all raw files are timestamped in `results/muse-glimmer-2026-12/`.
 
 - **Extended decode (256 tokens ×3, no drafter):** Q4 53.54 / 53.42 / 53.54
@@ -436,7 +436,7 @@ all raw files are timestamped in `results/muse-glimmer-2026-12/`.
   reasoning-low sample scored 5/6 (`D=3025` vs 385) and CPU vision took
   20.24 s; peak VRAM 23,602 MiB (537 free). Q5 DFlash remains experimental.
 
-- **Basalt-RTX40 cross-engine follow-up (`BASALT-2026-12-19.md`):** Ada fork
+- **Basalt-RTX40 cross-engine follow-up (`engines/basalt-rtx40.md`):** Ada fork
   source `143e1d220` (upstream 0.10.0 + PR #65; upstream is Blackwell-only),
   self-built CUDA 12.9, Meta NVFP4 pack hash identical to upstream
   `jesdga/Muse-Glimmer-1.5-Basalt`. 32K decode 149.9/145.2/161.6 tok/s (mean
@@ -447,7 +447,7 @@ all raw files are timestamped in `results/muse-glimmer-2026-12/`.
   DLLs; real coding 2.88 s, screenshot 4/4 2.16 s, 67,429-token QA 5/5 28.12 s
   at 262K (prefill 2,610 tok/s, decode 191.1 tok/s); 32K load 18,923 MiB used /
   5,216 MiB free.
-- **Basalt-RTX40 CUDA 13 rebuild + context sweep (`BASALT-CUDA13-2026-12-19.md`):**
+- **Basalt-RTX40 CUDA 13 rebuild + context sweep (`engines/basalt-cuda13.md`):**
   rebuilt source `143e1d220` with CUDA 13.0.88/cuBLAS 13.0.2; engine spec16
   conv/struct/prose 145.60/546.66/108.02 tok/s, pp16384 3,054.46 (within noise
   vs CUDA 12.9); server at 262,144 context kv int8: decode 143.80 mean,
@@ -469,8 +469,8 @@ Server state at the end of this audit (2026-12-19):
   Web UI is at `http://127.0.0.1:18097/`. OpenCode options
   `strata-muse/muse-q4kxl-32k` (32K), `muse-q4kxl-262k` (262K),
   `muse-q5kxl-32k` (32K), `muse-q5kxl-131k` (131K) exist; see
-  [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md) and
-  [PRESETS-2026-12.md](PRESETS-2026-12.md). `-Preset <name>` on
+  [real-prompts.md](real-prompts.md) and
+  [presets.md](presets.md). `-Preset <name>` on
   `scripts/start_muse_glimmer.ps1` selects preconfigured launch settings.
 - Stopped: all Q5 servers (baseline and DFlash), Q4 DFlash, the Basalt-RTX40
   test server (port 18098), the DeepSeek ISTA-DAS-Coder server, and the
@@ -491,19 +491,19 @@ Server state at the end of this audit (2026-12-19):
 Tracked in this repository:
 
 - `README.md` — summary and quick start.
-- `MUSE-GLIMMER-15-30B-2026-12.md` — this report.
-- `USE-CASES-2026-12.md` — per-use-case recommendations, comparisons and
+- `docs/full-audit.md` — this report.
+- `use-cases.md` — per-use-case recommendations, comparisons and
   follow-up testing (effort sweep, tool calls, code2, vision, video, long
   context, DFlash validation).
-- `REAL-PROMPTS-2026-12.md` — real coding task, real screenshot QA, 67k-token
+- `real-prompts.md` — real coding task, real screenshot QA, 67k-token
   codebase QA, and OpenCode option `strata-muse/muse-q4kxl-32k`.
-- `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompt
+- `real-prompts.md` — real coding/screenshot/long-codebase prompt
   results and the four OpenCode `strata-muse` model options.
-- `PRESETS-2026-12.md` — six server presets, client settings by use case,
+- `presets.md` — six server presets, client settings by use case,
   OpenCode option mapping and validation.
-- `BASALT-2026-12-19.md` — first Basalt-RTX40 (CUDA 12.9) test, upstream
+- `engines/basalt-rtx40.md` — first Basalt-RTX40 (CUDA 12.9) test, upstream
   reference check.
-- `BASALT-CUDA13-2026-12-19.md` — CUDA 13.0.88 rebuild and 64K–260K
+- `engines/basalt-cuda13.md` — CUDA 13.0.88 rebuild and 64K–260K
   context sweep.
 - `AGENTS.md` — workspace guide, protocol and environment state.
 - `scripts/muse_context_sweep.py` — calibrated long-context needle sweep

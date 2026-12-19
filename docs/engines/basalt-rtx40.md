@@ -1,7 +1,7 @@
 # Basalt-RTX40 Muse Glimmer 1.5 30B — RTX 4090 test report (2026-12-19)
 
 **CUDA 13 rebuild and 64K–260K context sweep:** see
-[BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md) (CUDA 13.0.88
+[basalt-cuda13.md](basalt-cuda13.md) (CUDA 13.0.88
 build, 262,144 configured context, all four depths passed). This page records
 the first (CUDA 12.9) build and 32K/262K test.
 
@@ -9,7 +9,15 @@ Test of **Basalt-RTX40** (the Ada `sm_89` fork of Basalt) with **Muse Glimmer 1.
 30B NVFP4** on the audit RTX 4090 24 GB. Every measured number below was
 produced on this machine on 2026-12-19; upstream claims are marked as such.
 Baseline llama.cpp Q4/Q5 numbers are in
-[MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
+[full audit](../full-audit.md).
+
+## Bring-Up Summary Box
+
+- **Upstream Blocker:** Upstream `jesdga95/basalt` v0.10.0 includes Muse Glimmer 1.5 but is Blackwell-only (`sm_120`/`sm_121`). `FahadAlAlawi/Basalt-RTX40` PR #65 merged at `143e1d22007b6f51ffa5b70cf42ecd37fa016f8a` adds the Ada port, but no official fork release with Muse Glimmer existed at test time (latest fork release/tag was v0.3.14, upstream 0.9.0).
+- **Pinned Base Commit & Toolchain:** Source `143e1d22007b6f51ffa5b70cf42ecd37fa016f8a`; self-built Release `sm_89` with MSVC 19.44.35216, Ninja and CUDA toolkit 12.9.86 (`nvcc` 12.9; `basalt doctor` reports cuBLAS 12.9.1). Local `.github/workflows/release.yml` `CUDA_VERSION` was edited 13.0.2→12.9 for this build check only (no C++/CUDA source edited; bench JSON records `143e1d2200-dirty`). See [basalt-cuda13.md](basalt-cuda13.md) for the CUDA 13.0.88 rebuild of the same source with the original `CUDA_VERSION: "13.0.2"`.
+- **Key Build Flags / Windows Prerequisites:** Release `sm_89` build, Ninja, MSVC 19.44.35216, CUDA 12.9.86; Python server venv `D:\basalt-rtx40\venv\Scripts\python.exe` (Python 3.12.9; packages match `uv.lock`, confirmed by `basalt doctor`); shared FFmpeg 9 DLLs must be on PATH for video (the installed static `C:\ffmpeg\bin\ffmpeg.exe` has no DLLs; without them the server logs `video off`). Exact CUDA 13 CMake configure flags are recorded in [basalt-cuda13.md](basalt-cuda13.md).
+- **Conversion / Packing Step:** No conversion was performed here. Pack `Muse-Glimmer-1.5-30B-NVFP4.basalt` (19,307,681,408 bytes, SHA-256 `81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e`) is byte-identical to upstream `jesdga/Muse-Glimmer-1.5-Basalt` (the fork pack used here has the exact same size and SHA-256).
+- **Correctness Gate:** Passed with two observed gaps — identity, strict JSON, `is_prime` 6/6, `merge_intervals` 8/8, vision 4/4 (2.01 s), video `73915` (2.18 s, shared FFmpeg 9 DLLs), real coding pass (2.88 s), screenshot 4/4 (2.16 s), 67,429-token long QA 5/5 (28.12 s at 262,144 configured context), six-problem reasoning `xhigh` 6/6 and targeted `low`/`medium`/`high` 6/6. **Gaps:** tool calling 1/2 (only `get_weather`; 4/4 targeted probes same); one nonce-prefixed `low` six-problem sample 4/6 (targeted `low` 6/6 twice).
 
 ## Verdict
 
@@ -300,4 +308,4 @@ same weights because the .basalt pack and GGUF are different containers.
   **37916**, 17,851 MiB VRAM used / 6,288 MiB free); desktop idle before tests
   was 909 MiB. After the subsequent CUDA 13 run the current state is Q4 PID
   **57160** (18,187 MiB used / 5,952 MiB free); see
-  [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
+  [basalt-cuda13.md](basalt-cuda13.md).

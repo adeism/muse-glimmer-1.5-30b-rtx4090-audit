@@ -5,11 +5,11 @@ recommendations for this machine (RTX 4090 24 GB, 128 GB DDR5-4000, display on
 the RTX 4090, Windows 11, llama.cpp b13510) and records the follow-up tests run
 to validate each recommendation. Every number was measured on this machine on
 2026-12-19 unless marked upstream. Full baseline report:
-[MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md). Ready-made
-server presets and client settings: [PRESETS-2026-12.md](PRESETS-2026-12.md).
-Cross-engine Basalt-RTX40 test: [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
+[full-audit.md](full-audit.md). Ready-made
+server presets and client settings: [presets.md](presets.md).
+Cross-engine Basalt-RTX40 test: [engines/basalt-rtx40.md](engines/basalt-rtx40.md).
 CUDA 13 rebuild and 64K–260K context sweep:
-[BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
+[engines/basalt-cuda13.md](engines/basalt-cuda13.md).
 
 ## Configurations referenced below
 
@@ -82,11 +82,11 @@ files are `muse-q4_k_xl-ctx32768-20261219-201557.*` and
 | Long context Q5 128K (GPU vs CPU projector) | `muse-q5_k_xl-ctx131072-prefill-20261219-205213.*`, `muse-q5_k_xl-ctx131072-cpummproj-prefill-20261219-205918.*`, `...-cpummproj-vision-20261219-210001.*`, engine/launch logs | GPU mmproj: loads (23,526 MiB) but 90,368-token prefill collapses to 249.9 tok/s (362 s) — do not use. CPU mmproj: same prompt 2,821 tok/s (33.4 s), needle ✓; vision 4/4 at 19.6 s image prefill/22.36 s total. |
 | DFlash validation + extended decode | `muse-q4_k_xl-dflash-usecase-20261219-210058.*`, `muse-q5_k_xl-dflash-cpummproj-usecase-20261219-210204.*`, earlier `...-dflash-decode-...` probes | Q4: 256-token decode 102.45/94.96/94.84 (mean 97.42), accepted 451/933 (48.3%); all subset checks pass (reasoning low 6/6, thinking, JSON, code 6/6, code2 8/8, tool 2/2, vision 4/4 1.31 s, prefill 3/3). Q5: 256-token decode 76.45/83.95/86.78 (mean 82.39), accepted 467/889 (52.5%); subset passes except reasoning low 5/6 (`D=3025` vs 385), vision 4/4 20.24 s CPU, VRAM free min 537 MiB. |
 | Identity / caveat checks | baseline files | Both quants answered `"I am Muse Spark, developed by Meta."`; observed only. |
-| Real prompts (coding + real screenshot + 67k-token codebase QA) | `real-short-q4-low-20261219-213050.*`, `real-short-q4-high-20261219-213114.*`, `real-short-q4-dflash-low-20261219-213247.*`, `real-short-q5-low-20261219-213328.*`, `real-long-q4-262k-20261219-213421.*`, `real-long-q5-131k-cpummproj-20261219-213521.*` | All pass. Coding: Q4 low 12.72 s, Q4 high 52.37 s, Q4-DFlash 6.27 s, Q5 low 19.30 s. Screenshot 4/4: Q4 low 3.96 s, high 11.36 s, Q4-DFlash 2.10 s, Q5 low 4.99 s. 67,429-token codebase QA 5/5: Q4 262K 25.59 s (3,180 tok/s prefill), Q5 131K CPUproj 31.99 s (2,941 tok/s). Details: [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). OpenCode option `strata-muse/muse-q4kxl-32k` added and smoke-tested. |
+| Real prompts (coding + real screenshot + 67k-token codebase QA) | `real-short-q4-low-20261219-213050.*`, `real-short-q4-high-20261219-213114.*`, `real-short-q4-dflash-low-20261219-213247.*`, `real-short-q5-low-20261219-213328.*`, `real-long-q4-262k-20261219-213421.*`, `real-long-q5-131k-cpummproj-20261219-213521.*` | All pass. Coding: Q4 low 12.72 s, Q4 high 52.37 s, Q4-DFlash 6.27 s, Q5 low 19.30 s. Screenshot 4/4: Q4 low 3.96 s, high 11.36 s, Q4-DFlash 2.10 s, Q5 low 4.99 s. 67,429-token codebase QA 5/5: Q4 262K 25.59 s (3,180 tok/s prefill), Q5 131K CPUproj 31.99 s (2,941 tok/s). Details: [real-prompts.md](real-prompts.md). OpenCode option `strata-muse/muse-q4kxl-32k` added and smoke-tested. |
 
 ### Cross-engine alternative: Basalt-RTX40 (tested 2026-12-19)
 
-[Basalt-RTX40](BASALT-2026-12-19.md) (Ada fork of upstream Basalt 0.10.0,
+[Basalt-RTX40](engines/basalt-rtx40.md) (Ada fork of upstream Basalt 0.10.0,
 self-built source `143e1d220` with CUDA 12.9) ran the byte-exact Meta NVFP4
 pack on the same RTX 4090 at 32K and 262K context (`--kv int8 --vision
 dynamic --spec 16`), 18,923 MiB VRAM used / 5,216 MiB free at 32K load:
@@ -105,7 +105,7 @@ dynamic --spec 16`), 18,923 MiB VRAM used / 5,216 MiB free at 32K load:
   retests got only `get_weather`); one nonce-prefixed `low` six-problem sample
   4/6 (targeted low 6/6 twice). Upstream Basalt 0.10.0 is Blackwell-only; no
   official fork release with Muse existed at test time.
-- **CUDA 13 rebuild + 64K–260K context sweep** (`BASALT-CUDA13-2026-12-19.md`):
+- **CUDA 13 rebuild + 64K–260K context sweep** (`engines/basalt-cuda13.md`):
   same source built with CUDA 13.0.88 / cuBLAS 13.0.2; engine fixtures within
   noise; 262,144-context server suite passed (decode 143.80 mean, vision 4/4
   1.97 s, video `73915` 1.74 s, reasoning low/xhigh 6/6, code 6/6 + 8/8; tool
@@ -195,7 +195,7 @@ Current state after the 2026-12-19 CUDA 13 Basalt test: Q4-32K baseline is
 running on `http://127.0.0.1:18097/v1` (PID **57160**, alias
 `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, 18,187 MiB VRAM
 used / 5,952 MiB free). Launch presets are in
-[PRESETS-2026-12.md](PRESETS-2026-12.md). OpenCode has four
+[presets.md](presets.md). OpenCode has four
 `strata-muse` options (`muse-q4kxl-32k`, `muse-q4kxl-262k`, `muse-q5kxl-32k`,
 `muse-q5kxl-131k`); clean backups are
 `opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes) and

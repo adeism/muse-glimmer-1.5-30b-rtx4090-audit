@@ -1,10 +1,18 @@
 # Basalt-RTX40 Muse Glimmer 1.5 30B — CUDA 13 build and 64K–260K context test (2026-12-19)
 
-Follow-up to [BASALT-2026-12-19.md](BASALT-2026-12-19.md): rebuilt
-Basalt-RTX40 from the same source commit with **CUDA 13** and ran the server
-suite plus the new repository context standard (262,144 configured context;
-64K–260K actual prompt sweep). Every measured number below is from this
-machine on 2026-12-19; upstream claims are marked.
+Follow-up to [basalt-rtx40.md](basalt-rtx40.md): rebuilt Basalt-RTX40 from
+the same source commit with **CUDA 13** and ran the server suite plus the new
+repository context standard (262,144 configured context; 64K–260K actual
+prompt sweep). Every measured number below is from this machine on
+2026-12-19; upstream claims are marked.
+
+## Bring-Up Summary Box
+
+- **Upstream Blocker:** No official Ada release with Muse Glimmer existed at test time; this is a self-built CUDA 13 rebuild of the same source `143e1d220` from `FahadAlAlawi/Basalt-RTX40` (the first test's local CUDA 12.9 build deviated from the fork's `release.yml` `CUDA_VERSION: "13.0.2"` toolchain).
+- **Pinned Base Commit & Toolchain:** `143e1d22007b6f51ffa5b70cf42ecd37fa016f8a`; MSVC 19.44.35216, Ninja, Release, `sm_89`; portable CUDA 13 toolkit under `D:\cuda13\toolkit` (`cuda_nvcc 13.0.88`, `cuda_cudart 13.0.96`, `cuda_cccl 13.0.85`, `cuda_crt 13.0.88`, `cuda_nvtx 13.0.85`, `libnvvm 13.0.88`, `libcublas 13.0.2.14`). `nvcc.exe --version` reports `release 13.0, V13.0.88`; `basalt doctor` reports cuBLAS 13.0.2 (`D:\cuda13\toolkit\bin\x64\cublas64_13.dll`) and `no problems found`; engine log records `CUDA driver 13.4 / runtime 13.0`.
+- **Key Build Flags / Windows Prerequisites:** Configured in a fresh `build-cuda13-local` with `-DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBASALT_MODELS=museglimmer -DBASALT_PYTHON_ENV=OFF -DBASALT_CUDA_RUNPATH=OFF -DCMAKE_CUDA_ARCHITECTURES=89 -DCMAKE_CUDA_COMPILER=.../nvcc.exe` (315/315 targets built). Runtime PATH: `D:\cuda13\toolkit\bin`, `bin\x64`, `nvvm\bin`, shared FFmpeg 9 bin, `bin`; Python server venv `D:\basalt-rtx40\venv\Scripts\python.exe` (Python 3.12.9, packages match `uv.lock`); shared FFmpeg 9 DLLs are required for video (`FFmpeg 9 (libavformat 63.22.100)`).
+- **Conversion / Packing Step:** None in this rebuild; pack unchanged: `Muse-Glimmer-1.5-30B-NVFP4.basalt`, 19,307,681,408 bytes, SHA-256 `81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e`.
+- **Correctness Gate:** Passed with one known gap — needle retrieval at all four swept depths (actual prompts 65,542 / 131,048 / 196,611 / 259,995 tokens, `cache_n=0`, `stop`, 512 max_tokens), smoke/identity (`I am Muse Spark, developed by Meta.`), thinking `391`, strict JSON, `is_prime` 6/6, `merge_intervals` 8/8, six-problem reasoning `low` 6/6 and `xhigh` 6/6, vision 4/4 (1.97 s), video `73915` (1.74 s), real coding pass (2.9002 s), screenshot 4/4 (2.1826 s), 67,429-token long QA 5/5 (27.04 s). **Tool calling: 1/2** (only `get_weather`; unchanged gap).
 
 ## Summary
 

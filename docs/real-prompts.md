@@ -1,7 +1,7 @@
 # Muse Glimmer 1.5 30B — real-prompt follow-up and OpenCode integration (2026-12-19)
 
-Follow-up to [USE-CASES-2026-12.md](USE-CASES-2026-12.md) and
-[MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md). Two things
+Follow-up to [use-cases.md](use-cases.md) and
+[full-audit.md](full-audit.md). Two things
 were requested: (1) test real prompts (coding/agent task and a screenshot) on
 Q4 baseline, Q4-DFlash and Q5, plus real long-context prompts at 262K/128K;
 (2) add and smoke-test an OpenCode option for Muse on `:18097` (Q4 32K).
@@ -135,7 +135,7 @@ string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
   - The default OpenCode model (`opencode-go/deepseek-v4.1-flash`) and other
     providers were not changed. Only one server runs on `:18097`, so launch
     the matching preset before selecting an option; see
-    [PRESETS-2026-12.md](PRESETS-2026-12.md).
+    [presets.md](presets.md).
 - Validation performed while Q4 baseline was running on `:18097`:
   - `opencode debug config` → exit 0.
   - `opencode models` → all four `strata-muse/*` options listed (and no
@@ -171,7 +171,7 @@ string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
 - `scripts/real_prompt_tests.py` — coding/screenshot (`--suite short`) and
   long codebase (`--suite long`) client; writes JSON + CSV.
 - `scripts/start_muse_glimmer.ps1` — `-Preset` / `-ListPresets` (see
-  [PRESETS-2026-12.md](PRESETS-2026-12.md)).
+  [presets.md](presets.md)).
 - `assets/screenshot-round2.png` — real Qwen4 visual-QA Round 2 screenshot
   (1,033,767 bytes, sha256 `7ec221a2…3f53e`).
 - `results/muse-glimmer-2026-12/real-short-*` — Q4 low/high, Q4-DFlash low,
@@ -186,6 +186,6 @@ string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
   used / 5,952 MiB free); all Q5/DFlash/long-context/Basalt/DeepSeek/Swift
   servers stopped. D: 132.9 GiB free. Cross-engine Basalt-RTX40 real-prompt
   results (coding 2.88 s, screenshot 2.16 s, 67k long QA 28.12 s at 262K) are
-  in [BASALT-2026-12-19.md](BASALT-2026-12-19.md); CUDA 13 rebuild results
+  in [engines/basalt-rtx40.md](engines/basalt-rtx40.md); CUDA 13 rebuild results
   (coding 2.90 s, screenshot 2.18 s, 67k long QA 27.04 s) and 64K–260K
-  context sweep are in [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
+  context sweep are in [engines/basalt-cuda13.md](engines/basalt-cuda13.md).

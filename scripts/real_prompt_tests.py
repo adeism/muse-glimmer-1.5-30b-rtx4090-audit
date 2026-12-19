@@ -251,7 +251,23 @@ def run_screenshot(args):
     return rec
 
 
-LONG_CORPUS_PATH = r"D:\Strata0213\src\strata\serve\server.py"
+def default_corpus_file():
+    """Resolve long corpus path from env or scripts/config.local.json."""
+    env = os.environ.get("MUSE_LONG_CORPUS_FILE")
+    if env and env.strip():
+        return env.strip()
+    cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.local.json")
+    try:
+        with open(cfg_path, encoding="utf-8-sig") as fh:
+            cfg = json.load(fh)
+        val = cfg.get("long_corpus_file")
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    except Exception:
+        pass
+    return ""
+
+
 LONG_QUESTIONS = [
     ("answer_room_min_cap", r"^ANSWER_ROOM_MIN_CAP\s*=\s*(\d+)", lambda m: int(m.group(1))),
     ("image_url_max_mib", r"^IMAGE_URL_MAX\s*=\s*(\d+)\s*<<\s*(\d+)", lambda m: (int(m.group(1)) << int(m.group(2))) >> 20),
@@ -323,11 +339,22 @@ def main():
     ap.add_argument("--coding-max-tokens", type=int, default=2048)
     ap.add_argument("--screenshot-max-tokens", type=int, default=1024)
     ap.add_argument("--long-max-tokens", type=int, default=1024)
-    ap.add_argument("--corpus-file", default=LONG_CORPUS_PATH)
+    ap.add_argument("--corpus-file", default="",
+                    help="source file for --suite long (or set MUSE_LONG_CORPUS_FILE / "
+                         "long_corpus_file in scripts/config.local.json)")
     ap.add_argument("--corpus-chars", type=int, default=280000)
     ap.add_argument("--timeout", type=float, default=900.0)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
+    if args.suite == "long":
+        if not args.corpus_file:
+            args.corpus_file = default_corpus_file()
+        if not args.corpus_file:
+            raise SystemExit(
+                "Missing --corpus-file for --suite long. Pass --corpus-file PATH, set "
+                "MUSE_LONG_CORPUS_FILE, or copy scripts/config.example.json to "
+                "scripts/config.local.json and set 'long_corpus_file'."
+            )
 
     out_path = os.path.abspath(args.out)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

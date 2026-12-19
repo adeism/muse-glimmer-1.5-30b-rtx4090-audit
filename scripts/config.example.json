@@ -1,0 +1,27 @@
+{
+  "_comment": "Copy this file to scripts/config.local.json and replace placeholders with local paths. config.local.json is gitignored. Resolution order in PowerShell scripts: explicit CLI parameter > environment variable > scripts/config.local.json > actionable error.",
+  "llama_server_bin": "C:/path/to/llama-b13510/bin/llama-server.exe",
+  "llama_bin_dir": "C:/path/to/llama-b13510/bin",
+  "models_dir": "C:/path/to/Muse-Glimmer-1.5-30B-GGUF",
+  "default_host": "127.0.0.1",
+  "default_port": 18097,
+  "engines": {
+    "llamacpp": {
+      "base_url": "http://127.0.0.1:18097/v1",
+      "model": "muse-glimmer-1.5-30b-ud-q4_k_xl"
+    },
+    "basalt": {
+      "bin_dir": "C:/path/to/Basalt-RTX40/bin",
+      "pack": "C:/path/to/models/Muse-Glimmer-1.5-30B-NVFP4.basalt",
+      "python": "C:/path/to/Basalt-RTX40/venv/Scripts/python.exe",
+      "ffmpeg_shared_bin": "C:/path/to/ffmpeg-shared/bin",
+      "base_url": "http://127.0.0.1:18098/v1",
+      "model": "Muse Glimmer 1.5 30B NVFP4"
+    },
+    "strata": {
+      "base_url": "http://127.0.0.1:18099/v1",
+      "model": "muse-glimmer"
+    }
+  },
+  "long_corpus_file": "C:/path/to/strata/serve/server.py"
+}

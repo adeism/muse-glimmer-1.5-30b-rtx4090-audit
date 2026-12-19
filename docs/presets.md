@@ -1,8 +1,8 @@
 # Muse Glimmer 1.5 30B — ready-made server presets and client settings (2026-12-19)
 
 Six launch presets for `scripts/start_muse_glimmer.ps1` map the measured
-configurations in [USE-CASES-2026-12.md](USE-CASES-2026-12.md) and
-[REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md) to named use cases, plus
+configurations in [use-cases.md](use-cases.md) and
+[real-prompts.md](real-prompts.md) to named use cases, plus
 OpenCode options and client-side settings. Every preset uses the same model
 files, `--flash-attn on`, q8_0 K/V, batch 2048, ubatch 512, 16 threads, single
 slot, sampling defaults temp 1.0 / top_p 0.95 / top_k 64 / seed 42.
@@ -14,6 +14,26 @@ cd D:\Github\muse-glimmer-1.5-30b-rtx4090-audit
 .\scripts\start_muse_glimmer.ps1 -Preset <name> -Run   # start on :18097
 .\scripts\stop_muse_glimmer.ps1 -Label <label>         # stop that preset
 ```
+
+## Portable config setup (required for scripts)
+
+The PowerShell launchers read local paths from `scripts/config.local.json`
+(gitignored). Copy the example once and replace the placeholders:
+
+```powershell
+Copy-Item .\scripts\config.example.json .\scripts\config.local.json
+# edit llama_server_bin / llama_bin_dir and models_dir (and engine paths if needed)
+```
+
+Resolution order for each value: **explicit CLI parameter** -> **environment
+variable** (`LLAMA_BIN_DIR`, `MUSE_MODELS_DIR`, `MUSE_PORT`, `MUSE_HOST`,
+`MUSE_LONG_CORPUS_FILE`) -> **`scripts/config.local.json`** -> actionable
+error telling you to copy `scripts/config.example.json` to
+`scripts/config.local.json`. `llama_bin_dir` may be omitted if
+`llama_server_bin` is set (its parent directory is used). `-ListPresets`
+needs no config; dry-run/start/stop do. Existing explicit flags
+(`-Quant`, `-Context`, `-LlamaDir`, `-ModelsDir`, `-Port`, `-Preset`, etc.)
+continue to work.
 
 Only one server can run on `:18097`; stop the current one before starting
 another. Presets reject conflicting explicit `-Quant`, `-Context`, `-Dflash`,
@@ -106,8 +126,8 @@ preset.
   57160, no DFlash, 18,187 MiB VRAM used / 5,952 MiB free), which is
   equivalent to `chat-fast` and uses the existing
   `strata-muse/muse-q4kxl-32k` OpenCode option. The Basalt-RTX40 test server
-  on 18098 is stopped; details in [BASALT-2026-12-19.md](BASALT-2026-12-19.md)
-  and [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
+  on 18098 is stopped; details in [engines/basalt-rtx40.md](engines/basalt-rtx40.md)
+  and [engines/basalt-cuda13.md](engines/basalt-cuda13.md).
 
 ## Artifacts
 
@@ -115,7 +135,7 @@ preset.
   (existing explicit parameters unchanged); launch JSON now records `preset`,
   `preset_use_case`, `opencode_option`, `expected` (null when unused).
 - `scripts/stop_muse_glimmer.ps1` — accepts `-Label` matching the preset label.
-- `PRESETS-2026-12.md` — this page.
-- Existing evidence: `MUSE-GLIMMER-15-30B-2026-12.md`,
-  `USE-CASES-2026-12.md`, `REAL-PROMPTS-2026-12.md`, raw files in
+- `presets.md` — this page.
+- Existing evidence: `docs/full-audit.md`,
+  `docs/use-cases.md`, `docs/real-prompts.md`, raw files in
   `results/muse-glimmer-2026-12/`.
