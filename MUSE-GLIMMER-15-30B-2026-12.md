@@ -25,6 +25,11 @@ re-tested in that tight DFlash configuration.
 Primary comparison below is **no-drafter, same configuration for both quants**.
 Full raw JSON/CSV/samples and logs are in `results/muse-glimmer-2026-12/`.
 
+**Use-case playbook and follow-up tests:** [USE-CASES-2026-12.md](USE-CASES-2026-12.md)
+adds per-use-case recommendations and the validation runs below (effort sweep,
+tool calling, second code task, video, 262K/131K context, DFlash quality and
+extended decode).
+
 ## Machine and software state
 
 - RTX 4090 24 GB (24,563 MiB reported by llama.cpp), driver **616.92**;
@@ -385,13 +390,54 @@ vision were not retested with DFlash enabled.
   already removed in an earlier task; this task added 38.20 GiB of Muse files
   and removed none.
 
+## Follow-up use-case testing (2026-12-19)
+
+Detailed recommendations are in [USE-CASES-2026-12.md](USE-CASES-2026-12.md);
+all raw files are timestamped in `results/muse-glimmer-2026-12/`.
+
+- **Extended decode (256 tokens ×3, no drafter):** Q4 53.54 / 53.42 / 53.54
+  tok/s (mean 53.50); Q5 41.04 / 41.00 / 40.97 (mean 41.00), confirming the
+  128-token results.
+- **Reasoning effort sweep (six-problem, max_tokens 8192, one sample each):**
+  all four efforts scored 6/6 with the exact answer JSON on both quants.
+  Q4 completion tokens / wall: low 773 / 14.73 s, medium 1,727 / 32.92 s,
+  high 2,351 / 44.65 s, xhigh 7,633 / 146.20 s. Q5: low 907 / 22.38 s,
+  medium 1,458 / 36.29 s, high 3,348 / 82.87 s, xhigh 5,050 / 125.01 s.
+- **Tool calling (single-turn, `get_weather` + `read_file`):** 2/2 correct
+  tool calls/arguments at low effort on both quants and Q4 `xhigh`; Q4 low
+  3.01 s, Q4 xhigh 5.67 s, Q5 low 3.86 s, Q4-DFlash 1.31 s, Q5-DFlash 1.57 s.
+  Multi-turn/tool execution was not tested.
+- **Second code task (`merge_intervals`, 8 cases):** 8/8 on Q4, Q5, Q4-DFlash
+  and Q5-DFlash.
+- **Video QA:** 3 s synthetic MP4 (code `73915`, `assets/video-test.mp4`,
+  sha256 `cc11b68b…db1c2`): Q4 32K returned `73915` in 7.55 s (397 prompt /
+  360 completion tokens); Q5 with `max_tokens=512` hit the cap while reasoning
+  (no final answer), with `max_tokens=1024` returned `73915` in 20.89 s
+  (397 / 821 tokens).
+- **Long context:** Q4 at 262,144 context prefilled 180,415 tokens at
+  **2,576 tok/s** (72.1 s, needle ✓), decode 53.56 tok/s, vision 4/4 in
+  5.10 s, peak VRAM 19,830 MiB (4,309 free). Q5 at 131,072 context with GPU
+  mmproj loaded (23,526 MiB) but prefill collapsed to **249.9 tok/s**
+  (90,368 tokens took 363.2 s); the same Q5 context with
+  `--no-mmproj-offload` prefilled 90,368 tokens at **2,821 tok/s** (33.4 s,
+  needle ✓), at the cost of CPU vision encoding (4/4 in 22.36 s, 19.63 s
+  image prefill).
+- **DFlash validation and extended decode:** Q4-DFlash 256-token ×3
+  102.45 / 94.96 / 94.84 tok/s (mean 97.42; accepted 451/933 = 48.3%) with
+  full subset passing (prefill 3/3, reasoning low 6/6, thinking, JSON,
+  code 6/6, code2 8/8, tool 2/2, vision 4/4 in 1.31 s), peak VRAM 20,346 MiB
+  (3,793 free). Q5-DFlash-CPUproj 256-token ×3 76.45 / 83.95 / 86.78 tok/s
+  (mean 82.39; accepted 467/889 = 52.5%), subset passes except one
+  reasoning-low sample scored 5/6 (`D=3025` vs 385) and CPU vision took
+  20.24 s; peak VRAM 23,602 MiB (537 free). Q5 DFlash remains experimental.
+
 ## Run and artifacts
 
 Server state at the end of this audit (2026-12-19):
 
 - **Running:** `UD-Q4_K_XL` on `http://127.0.0.1:18097/v1` (alias
-  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **30884**, 32,768 context, no
-  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; ~17.9 GiB VRAM used, 6.2 GiB free).
+  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **52876**, 32,768 context, no
+  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; ~17.8 GiB VRAM used, 6.3 GiB free).
   Web UI is at `http://127.0.0.1:18097/`.
 - Stopped: all Q5 servers (baseline and DFlash), Q4 DFlash, the DeepSeek
   ISTA-DAS-Coder server, and the Qwen4/Swift server.
@@ -412,25 +458,27 @@ Tracked in this repository:
 
 - `README.md` — summary and quick start.
 - `MUSE-GLIMMER-15-30B-2026-12.md` — this report.
+- `USE-CASES-2026-12.md` — per-use-case recommendations, comparisons and
+  follow-up testing (effort sweep, tool calls, code2, vision, video, long
+  context, DFlash validation).
 - `AGENTS.md` — workspace guide, protocol and environment state.
-- `scripts/bench_muse_glimmer.py` — benchmark client.
+- `scripts/bench_muse_glimmer.py` — benchmark client (includes `tool`,
+  `code2`, `vision`, `video` tests).
 - `scripts/make_vision_asset.py`, `assets/vision-test.png` — deterministic
   vision QA asset (14,975 bytes, sha256 `be599024…ed52911`).
+- `scripts/make_video_asset.py`, `assets/video-test.mp4` — deterministic 3 s
+  video QA asset (11,578 bytes, sha256 `cc11b68b…db1c2`).
 - `scripts/start_muse_glimmer.ps1`,
   `scripts/stop_muse_glimmer.ps1` — headless llama-server helpers.
-- `results/muse-glimmer-2026-12/` — final and probe raw data:
-  - final Q4: `muse-q4_k_xl-ctx32768-20261219-201557.{json,csv}` +
-    `-samples.csv`, `muse-q4_k_xl-ctx32768-engine.txt`,
-    `muse-q4_k_xl-ctx32768-load.txt`, `muse-q4_k_xl-ctx32768-launch.json`;
-  - final Q5: `muse-q5_k_xl-ctx32768-20261219-201203.{json,csv}` +
-    `-samples.csv`, `muse-q5_k_xl-ctx32768-engine.txt`,
-    `muse-q5_k_xl-ctx32768-load.txt`, `muse-q5_k_xl-ctx32768-launch.json`;
-  - DFlash probes: `muse-q4_k_xl-dflash-decode-20261219-202010.{json,csv}` +
-    `-samples.csv`, `muse-q5_k_xl-dflash-decode-20261219-202100.{json,csv}` +
-    `-samples.csv`, with `-dflash-*`/`-dflash-cpummproj-*` launch and engine
-    logs;
-  - exploratory/preliminary Q5 runs retained: `muse-q5_k_xl-ctx32768-20261219-200716.*`
-    (4096-token `xhigh` cap truncation), `muse-q5_k_xl-xhigh-probe-20261219-201033.*`.
+- `results/muse-glimmer-2026-12/` — all raw JSON/CSV/samples and logs:
+  - final Q4/Q5 baseline files from 20261219-201557 / -201203 with engine,
+    load and launch logs;
+  - use-case follow-ups: `*-usecase-retest-*`, `*-effort-medium-high-*`,
+    `*-tool-xhigh-*`, `*-video-*`, `muse-q4_k_xl-ctx262144-*`,
+    `muse-q5_k_xl-ctx131072-*`, `*-dflash-usecase-*`;
+  - retained probes: `*-dflash-decode-*`, `*-xhigh-probe-*`, preliminary
+    `muse-q5_k_xl-ctx32768-20261219-200716.*`, ad-hoc
+    `muse-q4_k_xl-video-test-20261219-210448.json`.
 
 Outside the repo (not committed):
 

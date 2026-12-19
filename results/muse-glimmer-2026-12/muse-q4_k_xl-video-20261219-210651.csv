@@ -1,0 +1,2 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+video,1,OK,397,360,,909.7,7.554,541.2273454775479,53.538028553814065,stop,17904.0,45.8,1,1,video code 73915

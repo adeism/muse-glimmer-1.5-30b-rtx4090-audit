@@ -1,0 +1,2 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+tool,1,OK,769,279,,542.5,5.6735,1686.784514923327,53.54241840318404,tool_calls,17862.0,45.8,2,2,tool calling; both tools/args ok

@@ -82,25 +82,39 @@ Do not commit models or old audit artifacts here.
 - `MUSE-GLIMMER-15-30B-2026-12.md` — full report: setup, method, per-cell
   tables for both quants, vision results, engine-log evidence, limitations,
   reproduction.
+- `USE-CASES-2026-12.md` — per-use-case configuration recommendations and
+  follow-up validation (effort sweep, tool calling, code2, video, 262K/131K
+  long context, DFlash validation).
 - `scripts/bench_muse_glimmer.py` — benchmark client: smoke, identity,
   decode, prefill+needle, six-problem reasoning across reasoning_effort arms,
-  thinking arithmetic probe, strict JSON, Python code execution, image vision
-  QA; 1 s GPU/RAM sampler; incremental JSON/CSV/samples.
+  thinking arithmetic probe, strict JSON, Python code (`code`, `code2`),
+  image vision QA (`vision`), single-turn tool calling (`tool`), video code
+  QA (`video`); 1 s GPU/RAM sampler; incremental JSON/CSV/samples.
 - `scripts/make_vision_asset.py` — deterministic generator for
   `assets/vision-test.png` (code `48217` + red circle, blue square, green
   triangle).
+- `scripts/make_video_asset.py` — deterministic generator for
+  `assets/video-test.mp4` (3 s, code `73915`, 30 frames, H.264).
 - `scripts/start_muse_glimmer.ps1` — dry-run launcher (add `-Run`); writes
   `logs/<label>-launch.json`, stdout/stderr logs and PID file; waits for
   `/health`, `/v1/models`, VRAM threshold.
 - `scripts/stop_muse_glimmer.ps1` — verifies PID is this llama-server from
   the b13510 bin dir, stops it, waits for port clear and idle VRAM.
-- `assets/vision-test.png` — deterministic vision QA image (15 KB).
+- `assets/vision-test.png` — deterministic vision QA image (14,975 bytes,
+  sha256 `be599024…ed52911`).
+- `assets/video-test.mp4` — deterministic 3 s video QA clip (11,578 bytes,
+  sha256 `cc11b68b…db1c2`, code `73915`).
 - `results/muse-glimmer-2026-12/` — raw per-quant JSON/CSV/samples, launch
   configs and evidence logs. Final: `muse-q4_k_xl-ctx32768-20261219-201557.*`
   and `muse-q5_k_xl-ctx32768-20261219-201203.*` (+ `-engine.txt`, `-load.txt`,
-  `-launch.json`); DFlash probes `muse-q4_k_xl-dflash-decode-20261219-202010.*`
-  and `muse-q5_k_xl-dflash-decode-20261219-202100.*` (+ launch/engine logs);
-  preliminary Q5 runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
+  `-launch.json`); DFlash probes `muse-q*_k_xl-dflash-decode-*` and
+  `*-dflash-usecase-*`; follow-ups `*-usecase-retest-*`,
+  `*-effort-medium-high-*`, `*-tool-xhigh-*`, `*-video-*` (including
+  `muse-q5_k_xl-video-20261219-210722.json` FAIL at 512 cap and
+  `muse-q5_k_xl-video-1024-20261219-210844.json` OK),
+  `muse-q4_k_xl-ctx262144-*`, `muse-q5_k_xl-ctx131072-*`,
+  `muse-q4_k_xl-video-test-20261219-210448.json`; retained preliminary Q5
+  runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
   `muse-q5_k_xl-xhigh-probe-20261219-201033.*`. Never overwrite old results;
   add timestamped descriptive files.
 - `logs/` (gitignored) — local server stdout/stderr logs, PID files.
@@ -151,7 +165,36 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
   only (server does not print per-position).
 - Do not treat the 4096-token `xhigh` truncation in the preliminary Q5 run
   (`200716`) as quality: final arms use 8192 and finish with `stop`.
-- Full report: `MUSE-GLIMMER-15-30B-2026-12.md`; README summary in sync.
+- **Follow-up tests (2026-12-19; full playbook `USE-CASES-2026-12.md`):**
+  - Decode 256-token ×3: Q4 53.50 mean, Q5 41.00 mean; Q4-DFlash 97.42 mean
+    (accepted 451/933 = 48.3%); Q5-DFlash-CPUproj 82.39 mean
+    (accepted 467/889 = 52.5%).
+  - Six-problem effort sweep (one sample each, exact answer 6/6 every arm):
+    Q4 low 773 tok / 14.73 s, medium 1,727 / 32.92 s, high 2,351 / 44.65 s,
+    xhigh 7,633 / 146.20 s; Q5 low 907 / 22.38 s, medium 1,458 / 36.29 s,
+    high 3,348 / 82.87 s, xhigh 5,050 / 125.01 s. Quality saturated at low on
+    this small suite.
+  - Tool calling (single-turn `get_weather` + `read_file`): 2/2 on Q4 low
+    (3.01 s), Q4 xhigh (5.67 s), Q5 low (3.86 s), Q4-DFlash (1.31 s),
+    Q5-DFlash (1.57 s). `merge_intervals` code2 8/8 on all four.
+  - Vision QA: 4/4 baseline Q4/Q5, Q4/Q5 DFlash (Q5 CPU 20.24 s), Q4-262K
+    5.10 s; Q5-128K-CPUproj 22.36 s (19.63 s image prefill).
+  - Video QA (3 s MP4, code `73915`): Q4 32K 7.55 s ✓ (397/360 tokens);
+    Q5 32K with 512 cap FAIL (all reasoning, no final answer), with 1024 cap
+    20.89 s ✓ (397/821 tokens).
+  - Long context: Q4 `-Context 262144` loads ~19.8 GiB VRAM, prefilled
+    180,415 tokens at 2,576 tok/s (72.1 s, needle ✓), decode 53.56 tok/s,
+    vision 4/4 5.10 s. Q5 `-Context 131072` with GPU mmproj loads (23,526 MiB)
+    but prefill collapses to 249.9 tok/s (90,368 tokens in 363 s); with
+    `--no-mmproj-offload` the same prompt runs 2,821 tok/s (33.4 s, needle ✓)
+    at 21,946 MiB VRAM, CPU vision 19.63 s image prefill.
+  - DFlash validation: Q4-DFlash subset all pass (reasoning low 6/6, JSON,
+    code 6/6, code2 8/8, tool 2/2, vision 4/4 1.31 s, prefill 3/3), peak
+    20,346 MiB / 3,793 free. Q5-DFlash-CPUproj subset passes except one
+    reasoning-low sample 5/6 (`D=3025`), CPU vision 20.24 s, peak 23,602 MiB
+    / 537 free. Treat Q5 DFlash as experimental.
+- Full report: `MUSE-GLIMMER-15-30B-2026-12.md`; playbook
+  `USE-CASES-2026-12.md`; README summary in sync.
 
 ## Benchmark protocol (mandatory for new measurements)
 
@@ -183,8 +226,11 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
    whether figures include the desktop; RAM is `total - available`.
 8. **Quality:** smoke token, identity, six-problem JSON exact answers
    (`{"A":401,"B":4,"C":269,"D":385,"E":115,"F":89}`), thinking 17×23=`391`,
-   strict JSON 3-city array, Python `is_prime` 6 cases, vision JSON with code
-   `48217` and shapes. Record failures verbatim; do not hide bad answers.
+   strict JSON 3-city array, Python `is_prime` 6 cases, `merge_intervals` 8
+   cases, single-turn tool calling (`get_weather` + `read_file`), vision JSON
+   with code `48217` and shapes, video code `73915` (leave token budget for
+   reasoning; Q5 video needed 1024, 512 failed). Record failures verbatim; do
+   not hide bad answers.
 9. **Noise rule:** differences below 5% are noise; report ranges/means
    (n=3 decode) and label single-sample cells as indicative. Record FAIL with
    error and last sampled memory if crash/OOM.
@@ -205,11 +251,11 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
 - Server logs: `logs/<label>-stdout.log` (server stdout) and
   `logs/<label>-stderr.log` (llama.cpp errors/logs); PID file
   `logs/<label>.pid`; launch config `logs/<label>-launch.json`.
-- **Currently running (at end of 2026-12-19 audit):** Q4_K_XL baseline on
-  port 18097, PID 30884, alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context,
-  no DFlash, q8_0 KV, mmproj GPU; ~17.9 GiB VRAM used / ~6.2 GiB free. The
-  DeepSeek ISTA-DAS-Coder server and Swift server `:18099` are stopped. Stop
-  Muse (Q4) with
+- **Currently running (at end of 2026-12-19 follow-up):** Q4_K_XL baseline
+  on port 18097, PID **52876**, alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K
+  context, no DFlash, q8_0 KV, mmproj GPU; ~17.85 GiB VRAM used / ~6.25 GiB
+  free. The DeepSeek ISTA-DAS-Coder server and Swift server `:18099` are
+  stopped. Stop Muse (Q4) with
   `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
   before starting any other GPU server (DeepSeek `:18097`, Swift `:18099`,
   Basalt `:18098`). Do not restart them unless asked.
@@ -223,9 +269,9 @@ $py = 'python'   # or D:\Strata0213\terminal\current\python\python.exe (psutil/P
   --engine-label "llama.cpp-b13510-Muse-Glimmer-1.5-30B-UD-Q4_K_XL-32K" `
   --config logs\<label>-launch.json --server-log logs\<label>-stderr.log `
   --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
-  --llama-pid <server pid> --tests smoke,identity,decode,prefill,reasoning,thinking,json,code,vision `
+  --llama-pid <server pid> --tests smoke,identity,decode,prefill,reasoning,thinking,json,code,code2,vision,tool,video `
   --decode-reps 3 --decode-max-tokens 128 --prefill-targets 512 2048 8192 `
-  --reasoning-arms low,xhigh --reasoning-max-tokens 4096 `
+  --reasoning-arms low,xhigh --reasoning-max-tokens 8192 `
   --out results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
 ```
 

@@ -6,8 +6,10 @@ top_k 64), cache_prompt=false with nonces, server timings plus client wall
 clock, nvidia-smi/RAM sampling per cell, raw JSON kept, FAIL rows recorded
 with error text. Quality cells: six-problem reasoning suite (same as
 scripts/t5-reasoning.py) across reasoning-effort arms, strict JSON output, a
-small Python code task, identity, needle-in-a-haystack, and a deterministic
-image vision check (code reading + three coloured shapes).
+small Python code task (`code` is_prime 6 cases; `code2` merge_intervals 8
+cases), identity, needle-in-a-haystack, a deterministic image vision check
+(code reading + three coloured shapes), single-turn tool calling (two tools),
+and a 3 s synthetic video code check (ffmpeg/ffprobe required on PATH).
 """
 
 import argparse
@@ -278,6 +280,7 @@ def stream_chat(url, payload, timeout):
         "status": "OK", "error": "", "http_status": None,
         "content": "", "reasoning": "", "usage": {}, "timings": {},
         "finish_reason": None, "chunks": 0, "tool_calls": 0,
+        "tool_call_parts": {},
     }
     t0 = time.time()
     first_any = None
@@ -330,9 +333,22 @@ def stream_chat(url, payload, timeout):
                         if first_any is None:
                             first_any = tnow
                     if d.get("tool_calls"):
-                        res["tool_calls"] += 1
+                        res["tool_calls"] += len(d["tool_calls"])
                         if first_any is None:
                             first_any = tnow
+                        for tc in d["tool_calls"]:
+                            idx = tc.get("index", 0)
+                            slot = res["tool_call_parts"].setdefault(
+                                idx, {"id": "", "type": "function", "name": "", "arguments": ""})
+                            if tc.get("id"):
+                                slot["id"] = tc["id"]
+                            if tc.get("type"):
+                                slot["type"] = tc["type"]
+                            fn = tc.get("function") or {}
+                            if fn.get("name"):
+                                slot["name"] += fn["name"]
+                            if fn.get("arguments"):
+                                slot["arguments"] += fn["arguments"]
     except urllib.error.HTTPError as exc:
         res["status"] = "FAIL"
         res["http_status"] = exc.code
@@ -371,6 +387,16 @@ def stream_chat(url, payload, timeout):
         else:
             res["decode_tok_s"] = res.get("wall_decode_tok_s")
     res["raw_tail"] = raw_tail
+    res["tool_calls_detail"] = [
+        {"index": idx, "id": slot.get("id", ""), "type": slot.get("type", "function"),
+         "name": slot.get("name", ""), "arguments_raw": slot.get("arguments", "")}
+        for idx, slot in sorted(res["tool_call_parts"].items())
+    ]
+    for tc in res["tool_calls_detail"]:
+        try:
+            tc["arguments"] = json.loads(tc["arguments_raw"]) if tc["arguments_raw"].strip() else None
+        except Exception:
+            tc["arguments"] = None
     return res
 
 
@@ -388,7 +414,7 @@ def main():
     ap.add_argument("--server-log", default="")
     ap.add_argument("--llama-server", default="", help="llama-server.exe path for --version provenance")
     ap.add_argument("--llama-pid", type=int, default=0)
-    ap.add_argument("--tests", default="smoke,identity,decode,prefill,reasoning,thinking,json,code,vision")
+    ap.add_argument("--tests", default="smoke,identity,decode,prefill,reasoning,thinking,json,code,code2,vision,tool,video")
     ap.add_argument("--out", required=True)
     ap.add_argument("--timeout", type=float, default=3600.0)
     ap.add_argument("--sampler-interval", type=float, default=1.0)
@@ -408,6 +434,11 @@ def main():
     ap.add_argument("--code-max-tokens", type=int, default=768)
     ap.add_argument("--vision-image", default="assets/vision-test.png")
     ap.add_argument("--vision-max-tokens", type=int, default=512)
+    ap.add_argument("--tool-max-tokens", type=int, default=2048)
+    ap.add_argument("--code2-max-tokens", type=int, default=1024)
+    ap.add_argument("--video-file", default="assets/video-test.mp4")
+    ap.add_argument("--video-max-tokens", type=int, default=512)
+    ap.add_argument("--video-expected-code", default="73915")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -544,6 +575,8 @@ def main():
             add_cell_sample(sampler, cell)
             row["sampling"] = sampler.summary(cell)
         row["content"] = res.get("content", "")
+        row["tool_calls"] = res.get("tool_calls_detail", [])
+        row["tool_calls_deltas"] = res.get("tool_calls", 0)
         row["reasoning_chars"] = len(res.get("reasoning", ""))
         row["reasoning_tail"] = res.get("reasoning", "")[-600:]
         row["raw_tail"] = res.get("raw_tail", [])
@@ -878,6 +911,176 @@ def main():
             csv_add("vision", 1, row, "image QA; " + (err or "all 4 fields"), correct=passed, of=len(VISION_EXPECTED))
             print("vision", row.get("status"), "passed=", passed, "/", len(VISION_EXPECTED), err,
                   "total_s=", row.get("total_s"), flush=True)
+            persist()
+
+        if "tool" in tests_req:
+            tools = [
+                {"type": "function", "function": {
+                    "name": "get_weather",
+                    "description": "Get the current weather for a city.",
+                    "parameters": {"type": "object", "additionalProperties": False, "required": ["city", "unit"],
+                                   "properties": {"city": {"type": "string"},
+                                                  "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]}}}}},
+                {"type": "function", "function": {
+                    "name": "read_file",
+                    "description": "Read a text file from the working directory.",
+                    "parameters": {"type": "object", "additionalProperties": False, "required": ["path"],
+                                   "properties": {"path": {"type": "string"}}}}},
+            ]
+            prompt = ("Call the get_weather tool for Tokyo in celsius and the read_file tool for README.md. "
+                      "Use both tools; do not answer in plain text.")
+            payload = base_payload([{"role": "user", "content": prompt}], args.tool_max_tokens,
+                                   temperature=1.0, top_p=0.95, top_k=64, effort=args.default_effort)
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
+            row = run_request("tool", payload)
+            calls = row.get("tool_calls") or []
+            weather_ok = False
+            read_ok = False
+            errs = []
+            for c in calls:
+                cname = c.get("name")
+                cargs = c.get("arguments")
+                if cname == "get_weather":
+                    if isinstance(cargs, dict) and str(cargs.get("city", "")).strip().lower() == "tokyo" \
+                            and str(cargs.get("unit", "")).strip().lower() == "celsius":
+                        weather_ok = True
+                    else:
+                        errs.append(f"wrong/missing get_weather arguments: {cargs!r}")
+                elif cname == "read_file":
+                    if isinstance(cargs, dict) and "readme.md" in str(cargs.get("path", "")).lower():
+                        read_ok = True
+                    else:
+                        errs.append(f"wrong/missing read_file arguments: {cargs!r}")
+            passed = int(weather_ok) + int(read_ok)
+            if not calls:
+                errs.append("no tool_calls returned")
+            if len(calls) != 2:
+                errs.append(f"expected 2 tool calls, got {len(calls)}")
+            row["correct"] = passed
+            row["of"] = 2
+            row["expected"] = {"get_weather": {"city": "Tokyo", "unit": "celsius"},
+                               "read_file": {"path": "README.md"}}
+            row["parse_error"] = "; ".join(errs)
+            result["tests"]["tool"] = {
+                "status": "OK" if row.get("status") == "OK" and passed == 2 else "FAIL",
+                "description": "Single-turn OpenAI tool calling: two tools with structured arguments",
+                "method": {"max_tokens": args.tool_max_tokens, "temperature": 1.0, "top_p": 0.95,
+                           "top_k": 64, "seed": args.seed, "reasoning_effort": args.default_effort,
+                           "tool_choice": "auto", "tools": [t["function"]["name"] for t in tools]},
+                "run": row,
+            }
+            csv_add("tool", 1, row, "tool calling; " + (row["parse_error"] or "both tools/args ok"),
+                    correct=passed, of=2)
+            print("tool", row["status"], "passed=", passed, "/2",
+                  "calls=", [(c.get("name"), c.get("arguments")) for c in calls],
+                  "content_chars=", len(row.get("content", "")), flush=True)
+            persist()
+
+        if "code2" in tests_req:
+            prompt = (
+                "Write a Python function named merge_intervals(intervals) that takes a list of [start, end] "
+                "integer intervals and returns a sorted list of merged [start, end] intervals. Intervals that "
+                "overlap or touch (for example [1,2] and [2,3]) must be merged. Output ONLY the Python code, "
+                "with no markdown fences and no explanation."
+            )
+            payload = base_payload([{"role": "user", "content": prompt}], args.code2_max_tokens,
+                                   temperature=1.0, top_p=0.95, top_k=64, effort=args.default_effort)
+            row = run_request("code2", payload)
+            code = (row.get("content") or "").strip()
+            fenced = code.startswith("```")
+            if fenced:
+                code = re.sub(r"^```[a-zA-Z0-9]*\n?", "", code)
+                code = re.sub(r"\n?```\s*$", "", code)
+            cases = [
+                ([], []),
+                ([[1, 3], [2, 6], [8, 10], [15, 18]], [[1, 6], [8, 10], [15, 18]]),
+                ([[1, 4], [4, 5]], [[1, 5]]),
+                ([[5, 6], [1, 2], [2, 3]], [[1, 3], [5, 6]]),
+                ([[1, 10], [2, 3], [4, 5]], [[1, 10]]),
+                ([[-5, -1], [-3, 0]], [[-5, 0]]),
+                ([[1, 2]], [[1, 2]]),
+                ([[2, 3], [4, 5]], [[2, 3], [4, 5]]),
+            ]
+            passed = 0
+            compile_err = ""
+            try:
+                ns = {}
+                compiled = compile(code, "<muse_code2>", "exec")
+                exec(compiled, ns)
+                fn = ns.get("merge_intervals")
+                if not callable(fn):
+                    compile_err = "merge_intervals missing"
+                else:
+                    for inp, want in cases:
+                        got = fn(json.loads(json.dumps(inp)))
+                        try:
+                            norm = [list(x) for x in got]
+                        except Exception:
+                            norm = got
+                        if norm == want:
+                            passed += 1
+                        else:
+                            compile_err += f" {inp}->{got!r} want {want}"
+            except Exception as exc:
+                compile_err = f"{type(exc).__name__}: {exc}"
+            row["correct"] = passed
+            row["of"] = len(cases)
+            row["fenced"] = fenced
+            row["code_chars"] = len(code)
+            row["compile_or_test_error"] = compile_err.strip()
+            result["tests"]["code2"] = {
+                "status": "OK",
+                "description": "Second Python code task (merge_intervals), 8 cases, thinking/effort as requested",
+                "method": {"max_tokens": args.code2_max_tokens, "temperature": 1.0, "top_p": 0.95, "top_k": 64,
+                           "seed": args.seed, "reasoning_effort": args.default_effort,
+                           "cases": [[c[0], c[1]] for c in cases],
+                           "note": "cap is part of the test; check finish_reason for truncation"},
+                "run": row,
+            }
+            note_code2 = f"passed {passed}/{len(cases)}" + ("; " + compile_err.strip() if compile_err.strip() else "")
+            csv_add("code2", 1, row, note_code2, correct=passed, of=len(cases))
+            print("code2", row["status"], "passed=", passed, "/", len(cases), "finish=", row.get("finish_reason"),
+                  compile_err.strip()[:140], flush=True)
+            persist()
+
+        if "video" in tests_req:
+            vid_path = os.path.abspath(args.video_file)
+            row = {"cell": "video", "status": "FAIL", "error": "", "content": "", "reasoning_chars": 0}
+            try:
+                vid_bytes = open(vid_path, "rb").read()
+                b64v = base64.b64encode(vid_bytes).decode("ascii")
+                prompt = "Watch the short video. It shows a 5-digit code. Reply with ONLY the 5-digit code."
+                messages = [{
+                    "role": "user",
+                    "content": [
+                        {"type": "input_video", "input_video": {"url": "data:video/mp4;base64," + b64v}},
+                        {"type": "text", "text": prompt},
+                    ],
+                }]
+                payload = base_payload(messages, args.video_max_tokens, temperature=0.0,
+                                       top_p=0.95, top_k=64, effort=args.default_effort)
+                row = run_request("video", payload)
+                row["video_path"] = vid_path
+                row["video_bytes"] = len(vid_bytes)
+                row["video_sha256"] = hashlib.sha256(vid_bytes).hexdigest()
+                row["expected_code"] = args.video_expected_code
+                row["correct"] = args.video_expected_code in (row.get("content") or "")
+            except Exception as exc:
+                row["status"] = "FAIL"
+                row["error"] = f"{type(exc).__name__}: {exc}"
+                row["correct"] = False
+            result["tests"]["video"] = {
+                "status": "OK" if row.get("status") == "OK" and row.get("correct") else "FAIL",
+                "description": "Short synthetic video code-reading QA (input_video data URI, ffmpeg path)",
+                "method": {"max_tokens": args.video_max_tokens, "temperature": 0.0, "top_p": 0.95,
+                           "top_k": 64, "seed": args.seed, "reasoning_effort": args.default_effort,
+                           "video": vid_path, "expected_code": args.video_expected_code},
+                "run": row,
+            }
+            csv_add("video", 1, row, f"video code {args.video_expected_code}", correct=int(bool(row.get("correct"))), of=1)
+            print("video", row.get("status"), "correct=", row.get("correct"),
+                  "content=", repr((row.get("content") or "")[:80]), "total_s=", row.get("total_s"), flush=True)
             persist()
     finally:
         sampler.cell = "idle_after"

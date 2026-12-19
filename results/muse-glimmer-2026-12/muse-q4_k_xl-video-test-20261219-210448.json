@@ -1,0 +1,35 @@
+{
+  "created_at": "2026-12-19T21:04:40+07:00",
+  "video_path": "C:\\Users\\MSI\\AppData\\Local\\Temp\\opencode\\muse-video-test.mp4",
+  "video_bytes": 11578,
+  "sha256": "cc11b68b681dea932faace82dd579bac3a96f9a7f60abadc55533f7cf18db1c2",
+  "prompt": "Watch the short video. It shows a 5-digit code. Reply with ONLY the 5-digit code.",
+  "run": {
+    "variant": "input_video.url data-uri",
+    "status": "OK",
+    "dt_s": 7.762,
+    "http": 200,
+    "usage": {
+      "completion_tokens": 360,
+      "prompt_tokens": 397,
+      "total_tokens": 757,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 397,
+      "prompt_ms": 804.128,
+      "prompt_per_token_ms": 2.0255113350125944,
+      "prompt_per_second": 493.7024951251542,
+      "predicted_n": 360,
+      "predicted_ms": 6717.651,
+      "predicted_per_token_ms": 18.712119777158772,
+      "predicted_per_second": 53.44129964477167
+    },
+    "content": "73915",
+    "reasoning_chars": 1389,
+    "finish_reason": "stop"
+  }
+}

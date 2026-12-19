@@ -1,0 +1,12 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+smoke,1,OK,162,33,,552.3,0.8071,358.45069643430065,94.41226887434021,stop,23558.0,54.7,1,1,reasoning_effort=low; expects exact MUSE_GLIMMER_OK
+decode,1,OK,193,256,,188.9,3.4854,1316.606293787392,76.45220972370171,length,23558.0,54.7,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,2,OK,197,256,,191.4,3.1914,1368.8540537535787,83.95042381795334,length,23558.0,54.8,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,3,OK,195,256,,194.5,3.0941,1349.6117270877457,86.77681309941936,length,23558.0,54.8,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+reasoning,1,OK,380,913,,236.6,9.7147,2026.828812971704,95.83548577872847,stop,23584.0,54.9,5,6,effort_low
+thinking,1,OK,170,76,,220.3,0.9357,1030.015874362299,99.4066088164384,stop,23584.0,55.0,1,1,17*23=391; effort xhigh
+json,1,OK,217,207,,227.3,2.1955,1215.2029164869996,102.80061820099917,stop,23584.0,54.9,1,1,strict JSON array; valid
+code,1,OK,188,287,,190.4,3.0353,1322.007200720072,99.20153172714723,stop,23586.0,55.0,6,6,passed 6/6
+vision,1,OK,933,99,,19441.1,20.2378,48.17451629016363,117.22516082574359,stop,23602.0,55.0,4,4,image QA; all 4 fields
+tool,1,OK,769,145,,382.0,1.57,2361.75734402113,117.5255965036135,tool_calls,23602.0,54.9,2,2,tool calling; both tools/args ok
+code2,1,OK,226,153,,205.1,1.5631,1502.6296018031558,108.91411906749451,stop,23602.0,55.0,8,8,passed 8/8

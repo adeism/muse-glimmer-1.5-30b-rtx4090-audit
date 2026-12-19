@@ -18,6 +18,8 @@ Q5 needs `--no-mmproj-offload` to fit and leaves only 649 MiB VRAM free.
 
 Full report: [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
 
+Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md).
+
 ## Machine state at measurement
 
 - RTX 4090 24 GB (24,563 MiB, driver 616.92); **display on the RTX 4090**
@@ -81,12 +83,29 @@ Q4 kept mmproj on GPU; Q5 DFlash required moving the projector to CPU to fit
 24 GB, so this is a supplementary probe, not a controlled Q4-vs-Q5 comparison.
 Quality/vision were not retested with DFlash.
 
+## Recommended configuration by use case
+
+| Use case | Recommendation | Key measured evidence |
+|---|---|---|
+| Quick chat / Q&A / summaries | **Q4-32K**, `reasoning_effort=low`; Q4-DFlash for lowest latency | 53.5 tok/s baseline, 97.4 tok/s Q4-DFlash (256-token ×3); low effort 6/6 in 14.7 s vs xhigh 146.2 s |
+| Coding agent / tool calling | **Q4-32K** or **Q4-DFlash** (3.8 GiB free); Q5 only for short tasks if extra quality wanted | Tool calls 2/2 on Q4/Q5 low and Q4 xhigh; `is_prime` 6/6 and `merge_intervals` 8/8; DFlash Q4 subset all pass at ~1.3 s/test |
+| Long context (>32K) | **Q4 with `-Context 262144`**; Q5 text-only 128K with `--no-mmproj-offload` | Q4: 180,415 tok prefill 2,576 tok/s, needle ✓, decode 53.56, vision 4/4 5.1 s. Q5 128K GPU mmproj collapses to 250 tok/s; CPU mmproj: 90,368 tok at 2,821 tok/s (33.4 s) |
+| Vision / screenshot QA | **Q4-32K** / **Q4-DFlash** / **Q5-32K**, GPU mmproj | Synthetic PNG 4/4: Q4 5.13 s, Q5 3.01 s, Q4-DFlash 1.31 s, Q4-262K 5.10 s; CPU mmproj image prefill 19.6 s |
+| Video / screen recording | **Q4-32K**, generous `max_tokens` (Q5 needs ≥1024) | 3 s MP4 code `73915`: Q4 7.55 s ✓; Q5 512-cap failed (reasoning cap), 1024-cap 20.89 s ✓ |
+| Hard reasoning / math | **Q4**, start `low`/`medium`; raise to `high`/`xhigh` only when needed | All four efforts 6/6 on six-problem: Q4 low 14.7 s (773 tok), medium 32.9 s, high 44.6 s, xhigh 146.2 s |
+| Max interactive speed | **Q4-DFlash** | 97.42 tok/s mean (256-token ×3; 1.82× Q4 baseline), 3.79 GiB VRAM free, all validated checks pass |
+| VRAM headroom / tight desktop | **Q4-32K** (6.1 GiB free) > Q4-DFlash (3.8 GiB) > Q5-32K (0.9 GiB) | Only one server at a time; single slot |
+
+The previous local DeepSeek Coder server also used `:18097`; stop one server
+before starting the other. Qwen4/Swift on `:18099` remains the separate fast
+long-context daily stack (see its audit).
+
 ## Quick start
 
 ```powershell
 cd D:\Github\muse-glimmer-1.5-30b-rtx4090-audit
 
-# Start Q4 (currently running from this audit on :18097, PID 30884)
+# Start Q4 (currently running from this audit on :18097, PID 52876)
 .\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run
 .\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768
 
@@ -108,7 +127,7 @@ $py = 'D:\Strata0213\terminal\current\python\python.exe'
   --config .\logs\muse-glimmer-q4_k_xl-ctx32768-launch.json `
   --server-log .\logs\muse-glimmer-q4_k_xl-ctx32768-stderr.log `
   --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
-  --llama-pid 30884 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
+  --llama-pid 52876 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
 ```
 
 `start_muse_glimmer.ps1` is a dry run unless `-Run` is passed; it refuses a
@@ -122,17 +141,21 @@ before stopping it and waits for port clear + idle VRAM.
 - `README.md` — this summary and quick start.
 - `MUSE-GLIMMER-15-30B-2026-12.md` — full report: setup, method, per-cell
   tables, memory/engine-log evidence, DFlash probe, limitations, reproduction.
+- `USE-CASES-2026-12.md` — per-use-case playbook and follow-up testing
+  (effort sweep, tool calling, code2, video, long context, DFlash validation).
 - `AGENTS.md` — workspace guide, protocol and machine state for future runs.
 - `scripts/bench_muse_glimmer.py` — benchmark client (smoke, identity, decode,
   prefill+needle, six-problem reasoning arms, thinking probe, strict JSON,
-  code execution, vision QA, GPU/RAM sampler).
+  code, code2, vision, tool and video tests, GPU/RAM sampler).
 - `scripts/make_vision_asset.py`, `assets/vision-test.png` — deterministic
   vision QA image (code 48217 + red circle, blue square, green triangle).
+- `scripts/make_video_asset.py`, `assets/video-test.mp4` — deterministic 3 s
+  video QA clip (code 73915).
 - `scripts/start_muse_glimmer.ps1`, `scripts/stop_muse_glimmer.ps1` — server
   helpers.
 - `results/muse-glimmer-2026-12/` — raw JSON/CSV/samples, launch configs,
-  engine logs and load logs for final Q4/Q5 runs, DFlash probes and retained
-  preliminary Q5 probes.
+  engine/load logs for baseline Q4/Q5, DFlash probes, effort sweep, tool/code2,
+  vision, video, long-context and retained preliminary runs.
 - `logs/` (gitignored) — local server stdout/stderr/PID files.
 
 Models and engine binaries live outside the repo at
@@ -141,21 +164,33 @@ Models and engine binaries live outside the repo at
 
 ## Caveats
 
-- Only llama.cpp b13510 was tested on this machine; 32K context was tested
-  (up to 22,719-token prompt), **not** the 1,048,576-token trained context or
-  video input. Vision was tested with one synthetic PNG only; the default
-  image token cap is 1,024 (model supports 4,096 via `--image-max-tokens`).
+- Only llama.cpp b13510 was tested on this machine; 32K context was tested in
+  the main suite, with follow-ups at 262K on Q4 (180,415-token prefill ✓) and
+  131K on Q5 (CPU projector) — **not** the 1,048,576-token trained context.
+  Vision was tested with one synthetic PNG only; video with one 3 s synthetic
+  MP4 (Q5 required `max_tokens=1024`). The default image token cap is 1,024
+  (model supports 4,096 via `--image-max-tokens`).
+- **Q5 at 128K with GPU mmproj loads but prefill collapsed to 250 tok/s**
+  (90,368 tokens in 363 s) under VRAM pressure; `--no-mmproj-offload` fixed
+  text prefill (2,821 tok/s) but CPU vision takes ~19.6 s/image. Do not use
+  Q5-128K with GPU projector.
 - KV cache is q8_0 K/V for both quants (needed to fit Q5 with GPU mmproj);
   BF16 mmproj and f16 KV were not tested. Q5 is near the VRAM ceiling
-  (891 MiB free baseline; 649 MiB free with DFlash + CPU mmproj).
+  (891 MiB free baseline; 537 MiB free with DFlash + CPU mmproj).
 - The quality suite is small (six arithmetic problems, one 17×23 probe, one
-  JSON schema, one `is_prime` function, one synthetic image); both quants
-  passed all checks, so this audit does not rank their general quality.
-  Upstream Unsloth KLD/top-1 figures were not re-verified.
+  JSON schema, two small code tasks, one single-turn tool call, one synthetic
+  image, one 3 s video); both quants passed all baseline checks, so this
+  audit does not rank their general quality. Upstream Unsloth KLD/top-1 figures
+  were not re-verified. One Q5+DFlash reasoning-low sample scored 5/6 at temp
+  1.0; that is not proof of a regression.
 - Muse's template has no thinking-off mode; `low` still emits reasoning
-  tokens that count toward completion tokens and throughput cells.
+  tokens that count toward completion tokens and throughput cells. Leave room
+  in `max_tokens` for reasoning, especially with video (`Q5` 512 cap failed,
+  1024 passed) and `xhigh` (4096 truncated, 8192 passed).
 - Identity replies said "Muse Spark, developed by Meta" on both quants
   (observed raw answer).
 - Scaling to 5-bit does not add speed; it costs ~5.55 GiB more VRAM and
   reduces decode speed ~23% on this fully-GPU-resident setup. DFlash-2
-  roughly doubles decode for both, with the Q5 CPU-mmproj caveat above.
+  roughly doubles decode for both, with the Q5 CPU-mmproj/VRAM caveat above.
+  For Qwen4/Swift's much faster 262K-context daily stack, see the separate
+  Qwen4 audit; stop Muse before starting another GPU server.

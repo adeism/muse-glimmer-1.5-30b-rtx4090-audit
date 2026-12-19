@@ -1,0 +1,2 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+prefill,1,OK,90368,38,,362127.8,363.1805,249.85577746556248,32.43394870176546,stop,23562.0,56.4,1,1,needle-in-haystack target ~131072 tokens; expects 48217

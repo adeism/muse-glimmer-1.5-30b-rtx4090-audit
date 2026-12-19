@@ -1,0 +1,1079 @@
+{
+  "schema_version": 1,
+  "suite": "muse-glimmer-15-2026-12",
+  "created_at": "2026-12-19T20:44:59+07:00",
+  "metadata": {
+    "timestamp": "2026-12-19T20:44:59+07:00",
+    "url": "http://127.0.0.1:18097",
+    "engine_label": "llama.cpp-b13510-Muse-Glimmer-1.5-30B-UD-Q4_K_XL-ctx32768-kv-q8_0-mmproj-Q4_K_M",
+    "requested_model": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+    "tests_requested": [
+      "decode",
+      "tool",
+      "code2"
+    ],
+    "protocol": {
+      "prefill_tok_s": "server timings.prompt_per_second (fallback prompt_tokens / t_first_token)",
+      "decode_tok_s": "server timings.predicted_per_second (fallback (completion_tokens-1)/(total_s - ttft_s))",
+      "cache_prompt": false,
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "min_p": 0.0,
+        "seed": 42
+      },
+      "reasoning_effort_default": "low",
+      "reasoning_arms": "low,xhigh",
+      "reasoning_effort_thinking": "xhigh",
+      "noise_rule": "differences below 5% treated as noise (audit rule)",
+      "vram_source": "nvidia-smi --query-gpu=memory.used (total board VRAM, includes ~1.2 GiB desktop)",
+      "ram_source": "psutil total - available (Windows physical RAM)",
+      "sampler_interval_s": 1.0,
+      "note": "Muse Glimmer 1.5 chat template accepts reasoning_effort low/medium/high/xhigh; llama.cpp --reasoning-budget is server-level, see launch JSON"
+    },
+    "system": {
+      "hostname": "PDEBZ",
+      "platform": "win32",
+      "python": "3.12.15",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 17886.0,
+        "memory_free_mib": 6253.0,
+        "util_pct": 1.0,
+        "power_w": 20.26,
+        "temp_c": 36.0,
+        "driver": "616.92"
+      },
+      "ram": {
+        "total_gib": 127.7,
+        "avail_gib": 82.02,
+        "used_gib": 45.68,
+        "percent": 35.8
+      },
+      "disk_free_gb_model_drive": 154.1
+    },
+    "llama_server_version": "version: 1.2.0-dev (build 13510, commit 7ba3a0f95)\nbuilt with Clang 22.1.8 for Windows x86_64",
+    "launch": {
+      "quant": "Q4_K_XL",
+      "alias": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+      "exe": "C:\\Users\\MSI\\muse-glimmer-bench\\llama-b13510\\bin\\llama-server.exe",
+      "llama_build": "b13510",
+      "args": [
+        "--model",
+        "D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+        "--mmproj",
+        "D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+        "--alias",
+        "muse-glimmer-1.5-30b-ud-q4_k_xl",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18097",
+        "--ctx-size",
+        "32768",
+        "--n-gpu-layers",
+        "99",
+        "--threads",
+        "16",
+        "--batch-size",
+        "2048",
+        "--ubatch-size",
+        "512",
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--jinja",
+        "--temp",
+        "1.0",
+        "--top-p",
+        "0.95",
+        "--top-k",
+        "64",
+        "--seed",
+        "42",
+        "--parallel",
+        "1"
+      ],
+      "model": "D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+      "mmproj": "D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+      "mmproj_offload": true,
+      "dflash": null,
+      "dflash_enabled": false,
+      "context": 32768,
+      "kv_type": "q8_0",
+      "gpu_layers": 99,
+      "threads": 16,
+      "batch_size": 2048,
+      "ubatch_size": 512,
+      "seed": 42,
+      "port": 18097,
+      "host": "127.0.0.1",
+      "engine_label": "llama.cpp-b13510-Muse-Glimmer-1.5-30B-Q4_K_XL",
+      "started_at": "2026-12-19T20:23:27"
+    },
+    "endpoints": {
+      "/v1/models": {
+        "models": [
+          {
+            "name": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+            "model": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+            "modified_at": "",
+            "size": "",
+            "digest": "",
+            "type": "model",
+            "description": "",
+            "tags": [
+              ""
+            ],
+            "capabilities": [
+              "completion",
+              "multimodal"
+            ],
+            "parameters": "",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "",
+              "families": [
+                ""
+              ],
+              "parameter_size": "",
+              "quantization_level": ""
+            }
+          }
+        ],
+        "object": "list",
+        "data": [
+          {
+            "id": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+            "aliases": [
+              "muse-glimmer-1.5-30b-ud-q4_k_xl"
+            ],
+            "tags": [],
+            "object": "model",
+            "architecture": {
+              "input_modalities": [
+                "text",
+                "image",
+                "video"
+              ],
+              "output_modalities": [
+                "text"
+              ]
+            },
+            "created": 1797687899,
+            "owned_by": "llamacpp",
+            "meta": {
+              "vocab_type": 2,
+              "n_vocab": 202048,
+              "n_ctx": 32768,
+              "n_ctx_train": 1048576,
+              "n_embd": 6656,
+              "n_params": 27854794240,
+              "size": 15673149440,
+              "ftype": "Q4_K - Small"
+            }
+          }
+        ]
+      },
+      "/props": {
+        "model_alias": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+        "total_slots": 1,
+        "modalities": {
+          "vision": true,
+          "video": true,
+          "audio": false
+        },
+        "build_info": "b13510-7ba3a0f95",
+        "n_ctx": 32768,
+        "chat_template_caps": {
+          "supports_object_arguments": true,
+          "supports_parallel_tool_calls": true,
+          "supports_preserve_reasoning": true,
+          "supports_reasoning_effort": true,
+          "supports_string_content": true,
+          "supports_system_role": true,
+          "supports_tool_calls": true,
+          "supports_tools": true,
+          "supports_typed_content": true,
+          "reasoning_effort_levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "reasoning_effort_rejected": [
+            "minimal",
+            "max"
+          ]
+        }
+      }
+    }
+  },
+  "tests": {
+    "decode": {
+      "status": "OK",
+      "description": "Decode throughput, reasoning_effort=low, 256-token cap, recommended sampling",
+      "method": {
+        "prompt": "unique nonce + technical explanation request",
+        "max_tokens": 256,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "min_p": 0.0,
+        "seed": 42,
+        "reasoning_effort": "low",
+        "cache_prompt": false,
+        "reps": 3
+      },
+      "runs": [
+        {
+          "cell": "decode",
+          "status": "OK",
+          "error": "",
+          "http_status": 200,
+          "prompt_tokens": 195,
+          "completion_tokens": 256,
+          "reasoning_tokens": null,
+          "ttft_ms": 492.7,
+          "t_first_reasoning_s": 0.4927,
+          "t_first_content_s": 3.4198,
+          "total_s": 5.1915,
+          "prefill_tok_s": 482.40102120585414,
+          "decode_tok_s": 53.53712432160065,
+          "wall_prefill_tok_s": 395.8,
+          "wall_decode_tok_s": 54.3,
+          "finish_reason": "length",
+          "chunks": 250,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 195,
+            "total_tokens": 451,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 195,
+            "prompt_ms": 404.228,
+            "prompt_per_token_ms": 2.072964102564103,
+            "prompt_per_second": 482.40102120585414,
+            "predicted_n": 256,
+            "predicted_ms": 4763.05,
+            "predicted_per_token_ms": 18.678627450980393,
+            "predicted_per_second": 53.53712432160065
+          },
+          "server_log_tail": "0.00.198.787 I srv  llama_server: initializing ...\n0.00.198.808 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.199.821 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.408.437 I srv    load_model: loading model 'D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf'\n0.01.602.166 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8\n0.01.604.101 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8\n0.11.084.341 I cmn          init: llama threadpool init, n_threads = 16\n0.11.421.042 W load_hparams: image max tokens is capped to 1024 by default, the model supports up to 4096\n0.11.421.203 W load_hparams: use --image-max-tokens to raise it, this needs more memory\n0.13.312.652 I srv    load_model: loaded multimodal model, 'D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf'\n0.13.587.586 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'\n0.13.587.625 I srv    load_model: prompt sharing between slots is disabled: single slot\n0.13.596.218 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)\n0.13.596.256 I srv  server_run_i: model loaded\n0.13.596.365 I srv  server_on_li: listening on http://localhost:18097\n21.32.161.410 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n21.32.161.473 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n21.35.575.414 I slot print_timing: id  0 | task 0 | n_gen =    162, tg =  53.49 t/s, tg_3s =  53.83 t/s\n21.37.328.798 I slot print_timing: id  0 | task 0 | prompt eval time =     404.23 ms /   195 tokens (    2.07 ms per token,   482.40 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |        eval time =    4763.05 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |       total time =    5167.28 ms /   451 tokens\n21.37.328.809 I slot print_timing: id  0 | task 0 |    graphs reused =        254\n21.37.328.810 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.37.328.833 I slot      release: id  0 | task 0 | stop processing: n_tokens = 450, truncated = 0\n",
+          "sampling": {
+            "samples": 5,
+            "peak_gpu_used_mib": 17894.0,
+            "min_gpu_used_mib": 17894.0,
+            "mean_gpu_used_mib": 17894.0,
+            "peak_gpu_free_mib": 6245.0,
+            "min_gpu_free_mib": 6245.0,
+            "mean_gpu_free_mib": 6245.0,
+            "peak_gpu_util_pct": 97.0,
+            "min_gpu_util_pct": 96.0,
+            "mean_gpu_util_pct": 96.6,
+            "peak_gpu_power_w": 350.0,
+            "min_gpu_power_w": 122.2,
+            "mean_gpu_power_w": 301.0,
+            "peak_gpu_temp_c": 52.0,
+            "min_gpu_temp_c": 46.0,
+            "mean_gpu_temp_c": 50.2,
+            "peak_ram_used_gib": 45.8,
+            "min_ram_used_gib": 45.7,
+            "mean_ram_used_gib": 45.7,
+            "peak_ram_avail_gib": 82.0,
+            "min_ram_avail_gib": 81.9,
+            "mean_ram_avail_gib": 82.0,
+            "peak_llama_ws_mib": 14942.8,
+            "min_llama_ws_mib": 14941.9,
+            "mean_llama_ws_mib": 14942.3,
+            "peak_llama_priv_mib": 18045.4,
+            "min_llama_priv_mib": 18045.1,
+            "mean_llama_priv_mib": 18045.3
+          },
+          "content": "Benchmark nonce 4784ef8a8cef\n\nNVMe SSDs deliver much higher throughput and lower latency than spinning hard drives for three fundamental, reinforcing reasons: 1) they have no moving mechanical parts, 2) they communicate over a high-speed, parallel-capable PCIe interface instead of a slow serial SATA interface, and 3) they can access many independent flash storage units in parallel. A conventional hard disk drive (HDD) is limited by physics and by",
+          "tool_calls": [],
+          "tool_calls_deltas": 0,
+          "reasoning_chars": 769,
+          "reasoning_tail": "til you reach requested length.\n\nNo requested length given? Probably just write explanation. Must include nonce? Benchmark nonce ... Likely need embed? Probably just write explanation. Keep writing until reach requested length - vague. Provide thorough explanation.\n\nProbably test for ??? Might be trick: keep writing until... No length specified, so do moderate long.\n\nProvide technical explanation: seek, rotational, SATA bottleneck, PCIe, parallel flash channels, no mechanical, TRIM, etc.\n\nEnsure include nonce? Safer include at start? Benchmark nonce 4784ef8a8cef. Probably identifier.\n\nDeliver.",
+          "raw_tail": [
+            "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797687900,\"id\":\"chatcmpl-vCnNSMW71d3iOzQunGeBMxC72GLh1pSm\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}",
+            "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"reasoning_content\":\"Benchmark\"}}],\"created\":1797687900,\"id\":\"chatcmpl-vCnNSMW71d3iOzQunGeBMxC72GLh1pSm\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}"
+          ],
+          "run": 1,
+          "nonce": "4784ef8a8cef"
+        },
+        {
+          "cell": "decode",
+          "status": "OK",
+          "error": "",
+          "http_status": 200,
+          "prompt_tokens": 193,
+          "completion_tokens": 256,
+          "reasoning_tokens": null,
+          "ttft_ms": 191.6,
+          "t_first_reasoning_s": 0.1916,
+          "t_first_content_s": 1.8624,
+          "total_s": 4.9024,
+          "prefill_tok_s": 1620.0109119905987,
+          "decode_tok_s": 53.42072824812693,
+          "wall_prefill_tok_s": 1007.3,
+          "wall_decode_tok_s": 54.1,
+          "finish_reason": "length",
+          "chunks": 250,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 193,
+            "total_tokens": 449,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 193,
+            "prompt_ms": 119.135,
+            "prompt_per_token_ms": 0.617279792746114,
+            "prompt_per_second": 1620.0109119905987,
+            "predicted_n": 256,
+            "predicted_ms": 4773.428,
+            "predicted_per_token_ms": 18.719325490196077,
+            "predicted_per_second": 53.42072824812693
+          },
+          "server_log_tail": "0.00.198.787 I srv  llama_server: initializing ...\n0.00.198.808 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.199.821 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.408.437 I srv    load_model: loading model 'D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf'\n0.01.602.166 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8\n0.01.604.101 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8\n0.11.084.341 I cmn          init: llama threadpool init, n_threads = 16\n0.11.421.042 W load_hparams: image max tokens is capped to 1024 by default, the model supports up to 4096\n0.11.421.203 W load_hparams: use --image-max-tokens to raise it, this needs more memory\n0.13.312.652 I srv    load_model: loaded multimodal model, 'D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf'\n0.13.587.586 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'\n0.13.587.625 I srv    load_model: prompt sharing between slots is disabled: single slot\n0.13.596.218 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)\n0.13.596.256 I srv  server_run_i: model loaded\n0.13.596.365 I srv  server_on_li: listening on http://localhost:18097\n21.32.161.410 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n21.32.161.473 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n21.35.575.414 I slot print_timing: id  0 | task 0 | n_gen =    162, tg =  53.49 t/s, tg_3s =  53.83 t/s\n21.37.328.798 I slot print_timing: id  0 | task 0 | prompt eval time =     404.23 ms /   195 tokens (    2.07 ms per token,   482.40 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |        eval time =    4763.05 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |       total time =    5167.28 ms /   451 tokens\n21.37.328.809 I slot print_timing: id  0 | task 0 |    graphs reused =        254\n21.37.328.810 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.37.328.833 I slot      release: id  0 | task 0 | stop processing: n_tokens = 450, truncated = 0\n21.37.382.059 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.782 (> 0.100 thold), f_keep = 0.336\n21.37.387.886 I slot launch_slot_: id  0 | task 259 | processing task, is_child = 0\n21.40.509.201 I slot print_timing: id  0 | task 259 | n_gen =    161, tg =  53.30 t/s, tg_3s =  53.63 t/s\n21.42.280.488 I slot print_timing: id  0 | task 259 | prompt eval time =     119.14 ms /   193 tokens (    0.62 ms per token,  1620.01 tokens per second)\n21.42.280.496 I slot print_timing: id  0 | task 259 |        eval time =    4773.43 ms /   256 tokens (   18.72 ms per token,    53.42 tokens per second)\n21.42.280.497 I slot print_timing: id  0 | task 259 |       total time =    4892.56 ms /   449 tokens\n21.42.280.498 I slot print_timing: id  0 | task 259 |    graphs reused =        507\n21.42.280.498 I slot print_timing: id  0 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.42.280.518 I slot      release: id  0 | task 259 | stop processing: n_tokens = 448, truncated = 0\n",
+          "sampling": {
+            "samples": 11,
+            "peak_gpu_used_mib": 17894.0,
+            "min_gpu_used_mib": 17894.0,
+            "mean_gpu_used_mib": 17894.0,
+            "peak_gpu_free_mib": 6245.0,
+            "min_gpu_free_mib": 6245.0,
+            "mean_gpu_free_mib": 6245.0,
+            "peak_gpu_util_pct": 97.0,
+            "min_gpu_util_pct": 96.0,
+            "mean_gpu_util_pct": 96.7,
+            "peak_gpu_power_w": 350.0,
+            "min_gpu_power_w": 122.2,
+            "mean_gpu_power_w": 324.8,
+            "peak_gpu_temp_c": 53.0,
+            "min_gpu_temp_c": 46.0,
+            "mean_gpu_temp_c": 51.3,
+            "peak_ram_used_gib": 45.8,
+            "min_ram_used_gib": 45.6,
+            "mean_ram_used_gib": 45.7,
+            "peak_ram_avail_gib": 82.1,
+            "min_ram_avail_gib": 81.9,
+            "mean_ram_avail_gib": 82.0,
+            "peak_llama_ws_mib": 14962.9,
+            "min_llama_ws_mib": 14941.9,
+            "mean_llama_ws_mib": 14952.8,
+            "peak_llama_priv_mib": 18065.0,
+            "min_llama_priv_mib": 18045.1,
+            "mean_llama_priv_mib": 18055.5
+          },
+          "content": "NVMe SSDs deliver much higher throughput and lower latency than spinning hard drives because they eliminate almost every mechanical and protocol bottleneck that limits a traditional HDD, and replace them with a massively parallel, high-speed electronic architecture designed specifically for NAND flash.\n\n### 1. No Mechanical Motion\n\nA spinning hard drive stores data on magnetic platters that rotate at 5,400 to 21,000 RPM. To read or write, a physical actuator arm must move a read/write head to the correct cylinder (seek), and then wait for the desired sector to rotate underneath the head (rotational latency).\n\nA typical 7,200 RPM drive has an average rotational latency of about 4.17 ms — half a revolution — and average seek times of 4 to 9 ms. Those two delays alone add up to ",
+          "tool_calls": [],
+          "tool_calls_deltas": 0,
+          "reasoning_chars": 445,
+          "reasoning_tail": "Benchmark nonce a2aacdcce635. Write clear technical explanation why NVMe SSDs deliver much higher throughput and lower latency than spinning hard drives. Keep writing until you reach requested length.\n\nProbably no length specified? Maybe hidden? Just write explanation reasonably long.\n\nProbably trick? nonce ... Might be test? Just provide explanation.\n\nEnsure thorough: interface SATA vs PCIe, parallel flash channels, no mechanical seek, etc.",
+          "raw_tail": [
+            "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797687905,\"id\":\"chatcmpl-9tWvXTKglZY8FEIIhT53jzT3WBBY5lPY\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}",
+            "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"reasoning_content\":\"Benchmark\"}}],\"created\":1797687905,\"id\":\"chatcmpl-9tWvXTKglZY8FEIIhT53jzT3WBBY5lPY\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}"
+          ],
+          "run": 2,
+          "nonce": "a2aacdcce635"
+        },
+        {
+          "cell": "decode",
+          "status": "OK",
+          "error": "",
+          "http_status": 200,
+          "prompt_tokens": 192,
+          "completion_tokens": 256,
+          "reasoning_tokens": null,
+          "ttft_ms": 189.8,
+          "t_first_reasoning_s": 0.1898,
+          "t_first_content_s": 2.3202,
+          "total_s": 4.89,
+          "prefill_tok_s": 1589.469762821309,
+          "decode_tok_s": 53.53774253384688,
+          "wall_prefill_tok_s": 1011.6,
+          "wall_decode_tok_s": 54.3,
+          "finish_reason": "length",
+          "chunks": 250,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 192,
+            "total_tokens": 448,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 192,
+            "prompt_ms": 120.795,
+            "prompt_per_token_ms": 0.629140625,
+            "prompt_per_second": 1589.469762821309,
+            "predicted_n": 256,
+            "predicted_ms": 4762.995,
+            "predicted_per_token_ms": 18.67841176470588,
+            "predicted_per_second": 53.53774253384688
+          },
+          "server_log_tail": "0.11.421.042 W load_hparams: image max tokens is capped to 1024 by default, the model supports up to 4096\n0.11.421.203 W load_hparams: use --image-max-tokens to raise it, this needs more memory\n0.13.312.652 I srv    load_model: loaded multimodal model, 'D:\\llm-models\\Muse-Glimmer-1.5-30B-GGUF\\mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf'\n0.13.587.586 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'\n0.13.587.625 I srv    load_model: prompt sharing between slots is disabled: single slot\n0.13.596.218 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)\n0.13.596.256 I srv  server_run_i: model loaded\n0.13.596.365 I srv  server_on_li: listening on http://localhost:18097\n21.32.161.410 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n21.32.161.473 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n21.35.575.414 I slot print_timing: id  0 | task 0 | n_gen =    162, tg =  53.49 t/s, tg_3s =  53.83 t/s\n21.37.328.798 I slot print_timing: id  0 | task 0 | prompt eval time =     404.23 ms /   195 tokens (    2.07 ms per token,   482.40 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |        eval time =    4763.05 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |       total time =    5167.28 ms /   451 tokens\n21.37.328.809 I slot print_timing: id  0 | task 0 |    graphs reused =        254\n21.37.328.810 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.37.328.833 I slot      release: id  0 | task 0 | stop processing: n_tokens = 450, truncated = 0\n21.37.382.059 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.782 (> 0.100 thold), f_keep = 0.336\n21.37.387.886 I slot launch_slot_: id  0 | task 259 | processing task, is_child = 0\n21.40.509.201 I slot print_timing: id  0 | task 259 | n_gen =    161, tg =  53.30 t/s, tg_3s =  53.63 t/s\n21.42.280.488 I slot print_timing: id  0 | task 259 | prompt eval time =     119.14 ms /   193 tokens (    0.62 ms per token,  1620.01 tokens per second)\n21.42.280.496 I slot print_timing: id  0 | task 259 |        eval time =    4773.43 ms /   256 tokens (   18.72 ms per token,    53.42 tokens per second)\n21.42.280.497 I slot print_timing: id  0 | task 259 |       total time =    4892.56 ms /   449 tokens\n21.42.280.498 I slot print_timing: id  0 | task 259 |    graphs reused =        507\n21.42.280.498 I slot print_timing: id  0 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.42.280.518 I slot      release: id  0 | task 259 | stop processing: n_tokens = 448, truncated = 0\n21.42.328.538 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.786 (> 0.100 thold), f_keep = 0.337\n21.42.332.704 I slot launch_slot_: id  0 | task 518 | processing task, is_child = 0\n21.45.465.107 I slot print_timing: id  0 | task 518 | n_gen =    162, tg =  53.46 t/s, tg_3s =  53.79 t/s\n21.47.216.516 I slot print_timing: id  0 | task 518 | prompt eval time =     120.80 ms /   192 tokens (    0.63 ms per token,  1589.47 tokens per second)\n21.47.216.524 I slot print_timing: id  0 | task 518 |        eval time =    4762.99 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.47.216.525 I slot print_timing: id  0 | task 518 |       total time =    4883.79 ms /   448 tokens\n21.47.216.526 I slot print_timing: id  0 | task 518 |    graphs reused =        760\n21.47.216.526 I slot print_timing: id  0 | task 518 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.47.216.546 I slot      release: id  0 | task 518 | stop processing: n_tokens = 447, truncated = 0\n",
+          "sampling": {
+            "samples": 17,
+            "peak_gpu_used_mib": 17894.0,
+            "min_gpu_used_mib": 17894.0,
+            "mean_gpu_used_mib": 17894.0,
+            "peak_gpu_free_mib": 6245.0,
+            "min_gpu_free_mib": 6245.0,
+            "mean_gpu_free_mib": 6245.0,
+            "peak_gpu_util_pct": 98.0,
+            "min_gpu_util_pct": 54.0,
+            "mean_gpu_util_pct": 94.4,
+            "peak_gpu_power_w": 350.0,
+            "min_gpu_power_w": 122.2,
+            "mean_gpu_power_w": 331.5,
+            "peak_gpu_temp_c": 53.0,
+            "min_gpu_temp_c": 46.0,
+            "mean_gpu_temp_c": 51.8,
+            "peak_ram_used_gib": 45.8,
+            "min_ram_used_gib": 45.6,
+            "mean_ram_used_gib": 45.7,
+            "peak_ram_avail_gib": 82.1,
+            "min_ram_avail_gib": 81.9,
+            "mean_ram_avail_gib": 82.0,
+            "peak_llama_ws_mib": 14982.3,
+            "min_llama_ws_mib": 14941.9,
+            "mean_llama_ws_mib": 14963.2,
+            "peak_llama_priv_mib": 18084.0,
+            "min_llama_priv_mib": 18045.1,
+            "mean_llama_priv_mib": 18065.6
+          },
+          "content": "Benchmark nonce ac394035b404\n\nNVMe SSDs deliver much higher throughput and lower latency than spinning hard drives because they remove almost all of the mechanical, protocol, and serialization bottlenecks that define a hard disk. The difference is not just a faster medium — flash in NAND is intrinsically slower than reading magnetic bits once the head is in position — it is a completely different architecture for parallelism, addressing, and host communication.\n\n### 1. Mechanical access vs. electronic access\n\nA spinning hard drive is a serial, mechanical device. Data is stored on platters that rotate at 5,400 to 21,000 RPM. To read or write a sector, the drive must:\n\n",
+          "tool_calls": [],
+          "tool_calls_deltas": 0,
+          "reasoning_chars": 593,
+          "reasoning_tail": "Benchmark nonce ac394035b404. Write clear technical explanation why NVMe SSDs deliver much higher throughput and lower latency than spinning hard drives. Keep writing until you reach requested length.\n\nNo length specified? Probably need long? Just write explanation. Probably benchmark tests length? No target given. Provide thorough explanation.\n\nProbably safe give detailed ~600-800 words.\n\nEnsure include nonce? Usually maybe include? Instruction: Benchmark nonce ... Might need output include? Probably not required but could include at top? Safer include nonce line.\n\nProvide explanation.",
+          "raw_tail": [
+            "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797687910,\"id\":\"chatcmpl-pkGPHbRDX3zimsgB8F9QAIHQ5dzLZl5w\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}",
+            "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"reasoning_content\":\"Benchmark\"}}],\"created\":1797687910,\"id\":\"chatcmpl-pkGPHbRDX3zimsgB8F9QAIHQ5dzLZl5w\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}"
+          ],
+          "run": 3,
+          "nonce": "ac394035b404"
+        }
+      ]
+    },
+    "tool": {
+      "status": "OK",
+      "description": "Single-turn OpenAI tool calling: two tools with structured arguments",
+      "method": {
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "seed": 42,
+        "reasoning_effort": "low",
+        "tool_choice": "auto",
+        "tools": [
+          "get_weather",
+          "read_file"
+        ]
+      },
+      "run": {
+        "cell": "tool",
+        "status": "OK",
+        "error": "",
+        "http_status": 200,
+        "prompt_tokens": 769,
+        "completion_tokens": 146,
+        "reasoning_tokens": null,
+        "ttft_ms": 350.8,
+        "t_first_reasoning_s": 0.3508,
+        "t_first_content_s": 0.7443,
+        "total_s": 3.0108,
+        "prefill_tok_s": 2742.4520160053635,
+        "decode_tok_s": 53.27636803608978,
+        "wall_prefill_tok_s": 2192.1,
+        "wall_decode_tok_s": 54.5,
+        "finish_reason": "tool_calls",
+        "chunks": 45,
+        "usage": {
+          "completion_tokens": 146,
+          "prompt_tokens": 769,
+          "total_tokens": 915,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 769,
+          "prompt_ms": 280.406,
+          "prompt_per_token_ms": 0.3646371911573472,
+          "prompt_per_second": 2742.4520160053635,
+          "predicted_n": 146,
+          "predicted_ms": 2721.657,
+          "predicted_per_token_ms": 18.77004827586207,
+          "predicted_per_second": 53.27636803608978
+        },
+        "server_log_tail": "21.32.161.410 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n21.32.161.473 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n21.35.575.414 I slot print_timing: id  0 | task 0 | n_gen =    162, tg =  53.49 t/s, tg_3s =  53.83 t/s\n21.37.328.798 I slot print_timing: id  0 | task 0 | prompt eval time =     404.23 ms /   195 tokens (    2.07 ms per token,   482.40 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |        eval time =    4763.05 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.37.328.808 I slot print_timing: id  0 | task 0 |       total time =    5167.28 ms /   451 tokens\n21.37.328.809 I slot print_timing: id  0 | task 0 |    graphs reused =        254\n21.37.328.810 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.37.328.833 I slot      release: id  0 | task 0 | stop processing: n_tokens = 450, truncated = 0\n21.37.382.059 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.782 (> 0.100 thold), f_keep = 0.336\n21.37.387.886 I slot launch_slot_: id  0 | task 259 | processing task, is_child = 0\n21.40.509.201 I slot print_timing: id  0 | task 259 | n_gen =    161, tg =  53.30 t/s, tg_3s =  53.63 t/s\n21.42.280.488 I slot print_timing: id  0 | task 259 | prompt eval time =     119.14 ms /   193 tokens (    0.62 ms per token,  1620.01 tokens per second)\n21.42.280.496 I slot print_timing: id  0 | task 259 |        eval time =    4773.43 ms /   256 tokens (   18.72 ms per token,    53.42 tokens per second)\n21.42.280.497 I slot print_timing: id  0 | task 259 |       total time =    4892.56 ms /   449 tokens\n21.42.280.498 I slot print_timing: id  0 | task 259 |    graphs reused =        507\n21.42.280.498 I slot print_timing: id  0 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.42.280.518 I slot      release: id  0 | task 259 | stop processing: n_tokens = 448, truncated = 0\n21.42.328.538 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.786 (> 0.100 thold), f_keep = 0.337\n21.42.332.704 I slot launch_slot_: id  0 | task 518 | processing task, is_child = 0\n21.45.465.107 I slot print_timing: id  0 | task 518 | n_gen =    162, tg =  53.46 t/s, tg_3s =  53.79 t/s\n21.47.216.516 I slot print_timing: id  0 | task 518 | prompt eval time =     120.80 ms /   192 tokens (    0.63 ms per token,  1589.47 tokens per second)\n21.47.216.524 I slot print_timing: id  0 | task 518 |        eval time =    4762.99 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.47.216.525 I slot print_timing: id  0 | task 518 |       total time =    4883.79 ms /   448 tokens\n21.47.216.526 I slot print_timing: id  0 | task 518 |    graphs reused =        760\n21.47.216.526 I slot print_timing: id  0 | task 518 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.47.216.546 I slot      release: id  0 | task 518 | stop processing: n_tokens = 447, truncated = 0\n21.47.267.527 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 447, t_last = 1307019864\n21.47.272.137 I slot launch_slot_: id  0 | task 777 | processing task, is_child = 0\n21.50.274.223 I slot print_timing: id  0 | task 777 | prompt eval time =     280.41 ms /   769 tokens (    0.36 ms per token,  2742.45 tokens per second)\n21.50.274.227 I slot print_timing: id  0 | task 777 |        eval time =    2721.66 ms /   146 tokens (   18.77 ms per token,    53.28 tokens per second)\n21.50.274.228 I slot print_timing: id  0 | task 777 |       total time =    3002.06 ms /   915 tokens\n21.50.274.229 I slot print_timing: id  0 | task 777 |    graphs reused =        904\n21.50.274.229 I slot print_timing: id  0 | task 777 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.50.274.269 I slot      release: id  0 | task 777 | stop processing: n_tokens = 914, truncated = 0\n",
+        "sampling": {
+          "samples": 4,
+          "peak_gpu_used_mib": 17904.0,
+          "min_gpu_used_mib": 17904.0,
+          "mean_gpu_used_mib": 17904.0,
+          "peak_gpu_free_mib": 6235.0,
+          "min_gpu_free_mib": 6235.0,
+          "mean_gpu_free_mib": 6235.0,
+          "peak_gpu_util_pct": 97.0,
+          "min_gpu_util_pct": 97.0,
+          "mean_gpu_util_pct": 97.0,
+          "peak_gpu_power_w": 350.1,
+          "min_gpu_power_w": 346.5,
+          "mean_gpu_power_w": 349.1,
+          "peak_gpu_temp_c": 54.0,
+          "min_gpu_temp_c": 54.0,
+          "mean_gpu_temp_c": 54.0,
+          "peak_ram_used_gib": 45.8,
+          "min_ram_used_gib": 45.7,
+          "mean_ram_used_gib": 45.7,
+          "peak_ram_avail_gib": 82.0,
+          "min_ram_avail_gib": 82.0,
+          "mean_ram_avail_gib": 82.0,
+          "peak_llama_ws_mib": 15032.1,
+          "min_llama_ws_mib": 15032.0,
+          "mean_llama_ws_mib": 15032.1,
+          "peak_llama_priv_mib": 18142.4,
+          "min_llama_priv_mib": 18142.4,
+          "mean_llama_priv_mib": 18142.4
+        },
+        "content": "Calling both tools — weather for Tokyo and README.md — in parallel.",
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "cZv4WCdDvs4bleqHoZKP0g0WeQF5OC84",
+            "type": "function",
+            "name": "get_weather",
+            "arguments_raw": "{\"city\":\"Tokyo\",\"unit\":\"celsius\"}",
+            "arguments": {
+              "city": "Tokyo",
+              "unit": "celsius"
+            }
+          },
+          {
+            "index": 1,
+            "id": "paVSjvlIzZ9ocOIz1q2Yd1t9oNG5FWXM",
+            "type": "function",
+            "name": "read_file",
+            "arguments_raw": "{\"path\":\"README.md\"}",
+            "arguments": {
+              "path": "README.md"
+            }
+          }
+        ],
+        "tool_calls_deltas": 15,
+        "reasoning_chars": 65,
+        "reasoning_tail": "Call get_weather Tokyo celsius and read_file README.md. Parallel.",
+        "raw_tail": [
+          "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797687915,\"id\":\"chatcmpl-5sGVl5un0PkEoLYcOVWhMYmjjhbW2SSF\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}",
+          "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"reasoning_content\":\"Call\"}}],\"created\":1797687915,\"id\":\"chatcmpl-5sGVl5un0PkEoLYcOVWhMYmjjhbW2SSF\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}"
+        ],
+        "correct": 2,
+        "of": 2,
+        "expected": {
+          "get_weather": {
+            "city": "Tokyo",
+            "unit": "celsius"
+          },
+          "read_file": {
+            "path": "README.md"
+          }
+        },
+        "parse_error": ""
+      }
+    },
+    "code2": {
+      "status": "OK",
+      "description": "Second Python code task (merge_intervals), 8 cases, thinking/effort as requested",
+      "method": {
+        "max_tokens": 1024,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "seed": 42,
+        "reasoning_effort": "low",
+        "cases": [
+          [
+            [],
+            []
+          ],
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ],
+            [
+              [
+                1,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                1,
+                5
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                5,
+                6
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              [
+                1,
+                3
+              ],
+              [
+                5,
+                6
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                1,
+                10
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -5,
+                -1
+              ],
+              [
+                -3,
+                0
+              ]
+            ],
+            [
+              [
+                -5,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                1,
+                2
+              ]
+            ],
+            [
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ]
+        ],
+        "note": "cap is part of the test; check finish_reason for truncation"
+      },
+      "run": {
+        "cell": "code2",
+        "status": "OK",
+        "error": "",
+        "http_status": 200,
+        "prompt_tokens": 226,
+        "completion_tokens": 153,
+        "reasoning_tokens": null,
+        "ttft_ms": 198.9,
+        "t_first_reasoning_s": 0.1989,
+        "t_first_content_s": 1.1559,
+        "total_s": 2.9865,
+        "prefill_tok_s": 1851.5939274273494,
+        "decode_tok_s": 53.325025855621085,
+        "wall_prefill_tok_s": 1136.2,
+        "wall_decode_tok_s": 54.5,
+        "finish_reason": "stop",
+        "chunks": 146,
+        "usage": {
+          "completion_tokens": 153,
+          "prompt_tokens": 226,
+          "total_tokens": 379,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 226,
+          "prompt_ms": 122.057,
+          "prompt_per_token_ms": 0.540075221238938,
+          "prompt_per_second": 1851.5939274273494,
+          "predicted_n": 153,
+          "predicted_ms": 2850.444,
+          "predicted_per_token_ms": 18.752921052631578,
+          "predicted_per_second": 53.325025855621085
+        },
+        "server_log_tail": "21.37.328.833 I slot      release: id  0 | task 0 | stop processing: n_tokens = 450, truncated = 0\n21.37.382.059 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.782 (> 0.100 thold), f_keep = 0.336\n21.37.387.886 I slot launch_slot_: id  0 | task 259 | processing task, is_child = 0\n21.40.509.201 I slot print_timing: id  0 | task 259 | n_gen =    161, tg =  53.30 t/s, tg_3s =  53.63 t/s\n21.42.280.488 I slot print_timing: id  0 | task 259 | prompt eval time =     119.14 ms /   193 tokens (    0.62 ms per token,  1620.01 tokens per second)\n21.42.280.496 I slot print_timing: id  0 | task 259 |        eval time =    4773.43 ms /   256 tokens (   18.72 ms per token,    53.42 tokens per second)\n21.42.280.497 I slot print_timing: id  0 | task 259 |       total time =    4892.56 ms /   449 tokens\n21.42.280.498 I slot print_timing: id  0 | task 259 |    graphs reused =        507\n21.42.280.498 I slot print_timing: id  0 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.42.280.518 I slot      release: id  0 | task 259 | stop processing: n_tokens = 448, truncated = 0\n21.42.328.538 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.786 (> 0.100 thold), f_keep = 0.337\n21.42.332.704 I slot launch_slot_: id  0 | task 518 | processing task, is_child = 0\n21.45.465.107 I slot print_timing: id  0 | task 518 | n_gen =    162, tg =  53.46 t/s, tg_3s =  53.79 t/s\n21.47.216.516 I slot print_timing: id  0 | task 518 | prompt eval time =     120.80 ms /   192 tokens (    0.63 ms per token,  1589.47 tokens per second)\n21.47.216.524 I slot print_timing: id  0 | task 518 |        eval time =    4762.99 ms /   256 tokens (   18.68 ms per token,    53.54 tokens per second)\n21.47.216.525 I slot print_timing: id  0 | task 518 |       total time =    4883.79 ms /   448 tokens\n21.47.216.526 I slot print_timing: id  0 | task 518 |    graphs reused =        760\n21.47.216.526 I slot print_timing: id  0 | task 518 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.47.216.546 I slot      release: id  0 | task 518 | stop processing: n_tokens = 447, truncated = 0\n21.47.267.527 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 447, t_last = 1307019864\n21.47.272.137 I slot launch_slot_: id  0 | task 777 | processing task, is_child = 0\n21.50.274.223 I slot print_timing: id  0 | task 777 | prompt eval time =     280.41 ms /   769 tokens (    0.36 ms per token,  2742.45 tokens per second)\n21.50.274.227 I slot print_timing: id  0 | task 777 |        eval time =    2721.66 ms /   146 tokens (   18.77 ms per token,    53.28 tokens per second)\n21.50.274.228 I slot print_timing: id  0 | task 777 |       total time =    3002.06 ms /   915 tokens\n21.50.274.229 I slot print_timing: id  0 | task 777 |    graphs reused =        904\n21.50.274.229 I slot print_timing: id  0 | task 777 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.50.274.269 I slot      release: id  0 | task 777 | stop processing: n_tokens = 914, truncated = 0\n21.50.325.718 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.181 (> 0.100 thold), f_keep = 0.045\n21.50.335.855 I slot launch_slot_: id  0 | task 927 | processing task, is_child = 0\n21.53.308.384 I slot print_timing: id  0 | task 927 | prompt eval time =     122.06 ms /   226 tokens (    0.54 ms per token,  1851.59 tokens per second)\n21.53.308.389 I slot print_timing: id  0 | task 927 |        eval time =    2850.44 ms /   153 tokens (   18.75 ms per token,    53.33 tokens per second)\n21.53.308.389 I slot print_timing: id  0 | task 927 |       total time =    2972.50 ms /   379 tokens\n21.53.308.390 I slot print_timing: id  0 | task 927 |    graphs reused =       1054\n21.53.308.391 I slot print_timing: id  0 | task 927 |   graph reallocs =          0    /     0        (same size) / (changed size)\n21.53.308.411 I slot      release: id  0 | task 927 | stop processing: n_tokens = 378, truncated = 0\n",
+        "sampling": {
+          "samples": 4,
+          "peak_gpu_used_mib": 17904.0,
+          "min_gpu_used_mib": 17904.0,
+          "mean_gpu_used_mib": 17904.0,
+          "peak_gpu_free_mib": 6235.0,
+          "min_gpu_free_mib": 6235.0,
+          "mean_gpu_free_mib": 6235.0,
+          "peak_gpu_util_pct": 97.0,
+          "min_gpu_util_pct": 84.0,
+          "mean_gpu_util_pct": 93.8,
+          "peak_gpu_power_w": 349.5,
+          "min_gpu_power_w": 334.2,
+          "mean_gpu_power_w": 344.5,
+          "peak_gpu_temp_c": 55.0,
+          "min_gpu_temp_c": 54.0,
+          "mean_gpu_temp_c": 54.2,
+          "peak_ram_used_gib": 45.7,
+          "min_ram_used_gib": 45.7,
+          "mean_ram_used_gib": 45.7,
+          "peak_ram_avail_gib": 82.0,
+          "min_ram_avail_gib": 82.0,
+          "mean_ram_avail_gib": 82.0,
+          "peak_llama_ws_mib": 15046.0,
+          "min_llama_ws_mib": 15045.7,
+          "mean_llama_ws_mib": 15045.9,
+          "peak_llama_priv_mib": 18155.8,
+          "min_llama_priv_mib": 18155.8,
+          "mean_llama_priv_mib": 18155.8
+        },
+        "content": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0][:]]\n    for start, end in sorted_intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged",
+        "tool_calls": [],
+        "tool_calls_deltas": 0,
+        "reasoning_chars": 230,
+        "reasoning_tail": "Write Python function merge_intervals(intervals) ...\n\nOutput ONLY Python code, no markdown fences, no explanation.\n\nNeed implement sorted, merge overlapping or touch: if next start <= current end merge.\n\nEdge empty.\n\nProvide code.",
+        "raw_tail": [
+          "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797687918,\"id\":\"chatcmpl-jVJ4nUOy4rTLtZWMmNSAkviey7MYYg9C\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}",
+          "{\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"reasoning_content\":\"Write\"}}],\"created\":1797687918,\"id\":\"chatcmpl-jVJ4nUOy4rTLtZWMmNSAkviey7MYYg9C\",\"model\":\"muse-glimmer-1.5-30b-ud-q4_k_xl\",\"system_fingerprint\":\"b13510-7ba3a0f95\",\"object\":\"chat.completion.chunk\"}"
+        ],
+        "correct": 8,
+        "of": 8,
+        "fenced": false,
+        "code_chars": 373,
+        "compile_or_test_error": ""
+      }
+    }
+  },
+  "updated_at": "2026-12-19T20:45:21+07:00",
+  "sampling_summary": {
+    "idle_before": {
+      "samples": 2,
+      "peak_gpu_used_mib": 17886.0,
+      "min_gpu_used_mib": 17886.0,
+      "mean_gpu_used_mib": 17886.0,
+      "peak_gpu_free_mib": 6253.0,
+      "min_gpu_free_mib": 6253.0,
+      "mean_gpu_free_mib": 6253.0,
+      "peak_gpu_util_pct": 1.0,
+      "min_gpu_util_pct": 1.0,
+      "mean_gpu_util_pct": 1.0,
+      "peak_gpu_power_w": 20.3,
+      "min_gpu_power_w": 20.3,
+      "mean_gpu_power_w": 20.3,
+      "peak_gpu_temp_c": 36.0,
+      "min_gpu_temp_c": 36.0,
+      "mean_gpu_temp_c": 36.0,
+      "peak_ram_used_gib": 45.7,
+      "min_ram_used_gib": 45.7,
+      "mean_ram_used_gib": 45.7,
+      "peak_ram_avail_gib": 82.0,
+      "min_ram_avail_gib": 82.0,
+      "mean_ram_avail_gib": 82.0,
+      "peak_llama_ws_mib": 14919.1,
+      "min_llama_ws_mib": 14890.9,
+      "mean_llama_ws_mib": 14905.0,
+      "peak_llama_priv_mib": 18021.5,
+      "min_llama_priv_mib": 17990.0,
+      "mean_llama_priv_mib": 18005.8
+    },
+    "cells": {
+      "code2": {
+        "samples": 4,
+        "peak_gpu_used_mib": 17904.0,
+        "min_gpu_used_mib": 17904.0,
+        "mean_gpu_used_mib": 17904.0,
+        "peak_gpu_free_mib": 6235.0,
+        "min_gpu_free_mib": 6235.0,
+        "mean_gpu_free_mib": 6235.0,
+        "peak_gpu_util_pct": 97.0,
+        "min_gpu_util_pct": 84.0,
+        "mean_gpu_util_pct": 93.8,
+        "peak_gpu_power_w": 349.5,
+        "min_gpu_power_w": 334.2,
+        "mean_gpu_power_w": 344.5,
+        "peak_gpu_temp_c": 55.0,
+        "min_gpu_temp_c": 54.0,
+        "mean_gpu_temp_c": 54.2,
+        "peak_ram_used_gib": 45.7,
+        "min_ram_used_gib": 45.7,
+        "mean_ram_used_gib": 45.7,
+        "peak_ram_avail_gib": 82.0,
+        "min_ram_avail_gib": 82.0,
+        "mean_ram_avail_gib": 82.0,
+        "peak_llama_ws_mib": 15046.0,
+        "min_llama_ws_mib": 15045.7,
+        "mean_llama_ws_mib": 15045.9,
+        "peak_llama_priv_mib": 18155.8,
+        "min_llama_priv_mib": 18155.8,
+        "mean_llama_priv_mib": 18155.8
+      },
+      "decode": {
+        "samples": 17,
+        "peak_gpu_used_mib": 17894.0,
+        "min_gpu_used_mib": 17894.0,
+        "mean_gpu_used_mib": 17894.0,
+        "peak_gpu_free_mib": 6245.0,
+        "min_gpu_free_mib": 6245.0,
+        "mean_gpu_free_mib": 6245.0,
+        "peak_gpu_util_pct": 98.0,
+        "min_gpu_util_pct": 54.0,
+        "mean_gpu_util_pct": 94.4,
+        "peak_gpu_power_w": 350.0,
+        "min_gpu_power_w": 122.2,
+        "mean_gpu_power_w": 331.5,
+        "peak_gpu_temp_c": 53.0,
+        "min_gpu_temp_c": 46.0,
+        "mean_gpu_temp_c": 51.8,
+        "peak_ram_used_gib": 45.8,
+        "min_ram_used_gib": 45.6,
+        "mean_ram_used_gib": 45.7,
+        "peak_ram_avail_gib": 82.1,
+        "min_ram_avail_gib": 81.9,
+        "mean_ram_avail_gib": 82.0,
+        "peak_llama_ws_mib": 14982.3,
+        "min_llama_ws_mib": 14941.9,
+        "mean_llama_ws_mib": 14963.2,
+        "peak_llama_priv_mib": 18084.0,
+        "min_llama_priv_mib": 18045.1,
+        "mean_llama_priv_mib": 18065.6
+      },
+      "idle_after": {
+        "samples": 1,
+        "peak_gpu_used_mib": 17904.0,
+        "min_gpu_used_mib": 17904.0,
+        "mean_gpu_used_mib": 17904.0,
+        "peak_gpu_free_mib": 6235.0,
+        "min_gpu_free_mib": 6235.0,
+        "mean_gpu_free_mib": 6235.0,
+        "peak_gpu_util_pct": 84.0,
+        "min_gpu_util_pct": 84.0,
+        "mean_gpu_util_pct": 84.0,
+        "peak_gpu_power_w": 347.3,
+        "min_gpu_power_w": 347.3,
+        "mean_gpu_power_w": 347.3,
+        "peak_gpu_temp_c": 55.0,
+        "min_gpu_temp_c": 55.0,
+        "mean_gpu_temp_c": 55.0,
+        "peak_ram_used_gib": 45.7,
+        "min_ram_used_gib": 45.7,
+        "mean_ram_used_gib": 45.7,
+        "peak_ram_avail_gib": 82.0,
+        "min_ram_avail_gib": 82.0,
+        "mean_ram_avail_gib": 82.0,
+        "peak_llama_ws_mib": 15046.0,
+        "min_llama_ws_mib": 15046.0,
+        "mean_llama_ws_mib": 15046.0,
+        "peak_llama_priv_mib": 18155.8,
+        "min_llama_priv_mib": 18155.8,
+        "mean_llama_priv_mib": 18155.8
+      },
+      "idle_before": {
+        "samples": 2,
+        "peak_gpu_used_mib": 17886.0,
+        "min_gpu_used_mib": 17886.0,
+        "mean_gpu_used_mib": 17886.0,
+        "peak_gpu_free_mib": 6253.0,
+        "min_gpu_free_mib": 6253.0,
+        "mean_gpu_free_mib": 6253.0,
+        "peak_gpu_util_pct": 1.0,
+        "min_gpu_util_pct": 1.0,
+        "mean_gpu_util_pct": 1.0,
+        "peak_gpu_power_w": 20.3,
+        "min_gpu_power_w": 20.3,
+        "mean_gpu_power_w": 20.3,
+        "peak_gpu_temp_c": 36.0,
+        "min_gpu_temp_c": 36.0,
+        "mean_gpu_temp_c": 36.0,
+        "peak_ram_used_gib": 45.7,
+        "min_ram_used_gib": 45.7,
+        "mean_ram_used_gib": 45.7,
+        "peak_ram_avail_gib": 82.0,
+        "min_ram_avail_gib": 82.0,
+        "mean_ram_avail_gib": 82.0,
+        "peak_llama_ws_mib": 14919.1,
+        "min_llama_ws_mib": 14890.9,
+        "mean_llama_ws_mib": 14905.0,
+        "peak_llama_priv_mib": 18021.5,
+        "min_llama_priv_mib": 17990.0,
+        "mean_llama_priv_mib": 18005.8
+      },
+      "tool": {
+        "samples": 4,
+        "peak_gpu_used_mib": 17904.0,
+        "min_gpu_used_mib": 17904.0,
+        "mean_gpu_used_mib": 17904.0,
+        "peak_gpu_free_mib": 6235.0,
+        "min_gpu_free_mib": 6235.0,
+        "mean_gpu_free_mib": 6235.0,
+        "peak_gpu_util_pct": 97.0,
+        "min_gpu_util_pct": 97.0,
+        "mean_gpu_util_pct": 97.0,
+        "peak_gpu_power_w": 350.1,
+        "min_gpu_power_w": 346.5,
+        "mean_gpu_power_w": 349.1,
+        "peak_gpu_temp_c": 54.0,
+        "min_gpu_temp_c": 54.0,
+        "mean_gpu_temp_c": 54.0,
+        "peak_ram_used_gib": 45.8,
+        "min_ram_used_gib": 45.7,
+        "mean_ram_used_gib": 45.7,
+        "peak_ram_avail_gib": 82.0,
+        "min_ram_avail_gib": 82.0,
+        "mean_ram_avail_gib": 82.0,
+        "peak_llama_ws_mib": 15032.1,
+        "min_llama_ws_mib": 15032.0,
+        "mean_llama_ws_mib": 15032.1,
+        "peak_llama_priv_mib": 18142.4,
+        "min_llama_priv_mib": 18142.4,
+        "mean_llama_priv_mib": 18142.4
+      }
+    },
+    "idle_after": {
+      "samples": 1,
+      "peak_gpu_used_mib": 17904.0,
+      "min_gpu_used_mib": 17904.0,
+      "mean_gpu_used_mib": 17904.0,
+      "peak_gpu_free_mib": 6235.0,
+      "min_gpu_free_mib": 6235.0,
+      "mean_gpu_free_mib": 6235.0,
+      "peak_gpu_util_pct": 84.0,
+      "min_gpu_util_pct": 84.0,
+      "mean_gpu_util_pct": 84.0,
+      "peak_gpu_power_w": 347.3,
+      "min_gpu_power_w": 347.3,
+      "mean_gpu_power_w": 347.3,
+      "peak_gpu_temp_c": 55.0,
+      "min_gpu_temp_c": 55.0,
+      "mean_gpu_temp_c": 55.0,
+      "peak_ram_used_gib": 45.7,
+      "min_ram_used_gib": 45.7,
+      "mean_ram_used_gib": 45.7,
+      "peak_ram_avail_gib": 82.0,
+      "min_ram_avail_gib": 82.0,
+      "mean_ram_avail_gib": 82.0,
+      "peak_llama_ws_mib": 15046.0,
+      "min_llama_ws_mib": 15046.0,
+      "mean_llama_ws_mib": 15046.0,
+      "peak_llama_priv_mib": 18155.8,
+      "min_llama_priv_mib": 18155.8,
+      "mean_llama_priv_mib": 18155.8
+    },
+    "samples_csv": "D:\\Github\\muse-glimmer-1.5-30b-rtx4090-audit\\results\\muse-glimmer-2026-12\\muse-q4_k_xl-usecase-retest-20261219-204459-samples.csv"
+  }
+}

@@ -1,0 +1,3 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+reasoning,1,OK,381,1458,,625.6,36.2887,740.8660549174255,40.76216463152864,stop,23074.0,53.0,6,6,effort_medium
+reasoning,1,OK,381,3348,,279.8,82.8692,2093.9588462891315,40.486806490459664,stop,23074.0,53.0,6,6,effort_high

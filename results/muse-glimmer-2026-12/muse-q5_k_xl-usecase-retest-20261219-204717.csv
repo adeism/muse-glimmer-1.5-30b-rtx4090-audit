@@ -1,0 +1,6 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+decode,1,OK,197,256,,420.7,6.5549,584.157182761136,41.03924897208751,length,23062.0,51.0,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,2,OK,193,256,,226.4,6.3673,1397.831550434197,41.000001286274546,length,23062.0,51.0,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,3,OK,193,256,,243.8,6.3881,1404.9135577797997,40.974024878463815,length,23062.0,51.6,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+tool,1,OK,769,145,,414.3,3.8639,2365.5424444143664,40.8264289888059,tool_calls,23074.0,52.1,2,2,tool calling; both tools/args ok
+code2,1,OK,226,177,,258.5,4.4875,1557.2138275075622,40.84944565445454,stop,23074.0,53.8,8,8,passed 8/8
