@@ -18,7 +18,7 @@ Q5 needs `--no-mmproj-offload` to fit and leaves only 649 MiB VRAM free.
 
 Full report: [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
 
-Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode option are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md).
+Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode options are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). Ready-made server presets and client settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md).
 
 ## Machine state at measurement
 
@@ -100,6 +100,27 @@ The previous local DeepSeek Coder server also used `:18097`; stop one server
 before starting the other. Qwen4/Swift on `:18099` remains the separate fast
 long-context daily stack (see its audit).
 
+### Server presets (see [PRESETS-2026-12.md](PRESETS-2026-12.md))
+
+```powershell
+.\scripts\start_muse_glimmer.ps1 -ListPresets          # list all six
+.\scripts\start_muse_glimmer.ps1 -Preset chat-fast     # dry run
+.\scripts\start_muse_glimmer.ps1 -Preset chat-fast -Run
+.\scripts\stop_muse_glimmer.ps1 -Label <preset-label>
+```
+
+| Preset | Label | Config | Use case | OpenCode option |
+|---|---|---|---|---|
+| `chat-fast` | `muse-chat-q4-32k` | Q4 32K, no DFlash, GPU mmproj | Quick chat/Q&A; ~53.5 tok/s, 6.2 GiB free | `strata-muse/muse-q4kxl-32k` |
+| `coding-fast` | `muse-coding-q4-32k-dflash` | Q4 32K + DFlash-2, GPU mmproj | Coding/agent/tool/vision-fast; ~97.4 tok/s, 3.8 GiB free | `strata-muse/muse-q4kxl-32k` |
+| `quality-q5` | `muse-quality-q5-32k` | Q5 32K, GPU mmproj | Short quality-leaning task; ~41.0 tok/s, 0.9 GiB free | `strata-muse/muse-q5kxl-32k` |
+| `long-context-q4` | `muse-long-q4-262k` | Q4 262K, GPU mmproj | Long code/logs; 67k real QA 25.6 s | `strata-muse/muse-q4kxl-262k` |
+| `long-context-q5` | `muse-long-q5-131k-cpummproj` | Q5 131K, **CPU** mmproj | Long text with Q5; 67k real QA 32.0 s; CPU vision slow | `strata-muse/muse-q5kxl-131k` |
+| `q5-dflash-experimental` | `muse-q5-32k-dflash-cpummproj` | Q5 32K + DFlash, CPU mmproj | Experimental; ~82.4 tok/s, 0.54 GiB free | `strata-muse/muse-q5kxl-32k` |
+
+Client settings per use case (reasoning effort, token budgets, sampling,
+OpenCode variants) are tabulated in [PRESETS-2026-12.md](PRESETS-2026-12.md).
+
 ### Real-prompt validation and OpenCode (2026-12-19)
 
 | Config | Real coding task (executed) | Screenshot QA | Long codebase QA (67,429 tokens) |
@@ -111,25 +132,29 @@ long-context daily stack (see its audit).
 | Q4 262K low | — | — | **5/5, 25.59 s, 3,180 tok/s prefill** |
 | Q5 131K CPUproj low | — | — | **5/5, 31.99 s, 2,941 tok/s prefill** |
 
-- **OpenCode option added:** `strata-muse/muse-q4kxl-32k` in
-  `C:\Users\MSI\.config\opencode\opencode.jsonc` (provider `strata-muse`,
-  `http://127.0.0.1:18097/v1`, modelID `muse-glimmer-1.5-30b-ud-q4_k_xl`,
-  32K context, 16K output, tools + image input, `reasoning_effort` default
-  `low`, variants `#low/#medium/#high/#xhigh`; no `off`).
+- **OpenCode options added:** provider `strata-muse` in
+  `C:\Users\MSI\.config\opencode\opencode.jsonc` (11,209 bytes) with four
+  model options: `muse-q4kxl-32k` (32K), `muse-q4kxl-262k` (262K),
+  `muse-q5kxl-32k` (32K), `muse-q5kxl-131k` (131K); modelIDs match the Q4/Q5
+  server aliases. All use 16K output limit, tools + image input,
+  `reasoningField: reasoning_content`, default `reasoning_effort: low`, and
+  variants `#low/#medium/#high/#xhigh` (no `off`).
   Clean pre-Muse backup:
   `C:\Users\MSI\.config\opencode\opencode.jsonc.bak-before-muse-20261219-clean`
-  (7,766 bytes). `opencode debug config`, `models`, `reload` and smoke runs
-  (`strata-muse/muse-q4kxl-32k` and `#low`) all exited 0 and returned the
-  expected text. The default model `opencode-go/deepseek-v4.1-flash` is
-  unchanged; no Q5/262K OpenCode option was added yet.
-- Details: [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md).
+  (7,766 bytes); pre-presets backup:
+  `opencode.jsonc.bak-before-muse-presets-20261219-223602` (8,848 bytes).
+  `opencode debug config`, `models` (all four options), `reload`, and smoke
+  runs (`strata-muse/muse-q4kxl-32k` and `#low`) all exited 0 with expected
+  text. The default model `opencode-go/deepseek-v4.1-flash` is unchanged.
+- Details: [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md) and
+  [PRESETS-2026-12.md](PRESETS-2026-12.md).
 
 ## Quick start
 
 ```powershell
 cd D:\Github\muse-glimmer-1.5-30b-rtx4090-audit
 
-# Start Q4 (currently running from this audit on :18097, PID 61144)
+# Start Q4 (currently running from this audit on :18097, PID 64924)
 .\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run
 .\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768
 
@@ -151,7 +176,7 @@ $py = 'D:\Strata0213\terminal\current\python\python.exe'
   --config .\logs\muse-glimmer-q4_k_xl-ctx32768-launch.json `
   --server-log .\logs\muse-glimmer-q4_k_xl-ctx32768-stderr.log `
   --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
-  --llama-pid 61144 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
+  --llama-pid 64924 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
 ```
 
 `start_muse_glimmer.ps1` is a dry run unless `-Run` is passed; it refuses a
@@ -168,7 +193,9 @@ before stopping it and waits for port clear + idle VRAM.
 - `USE-CASES-2026-12.md` — per-use-case playbook and follow-up testing
   (effort sweep, tool calling, code2, video, long context, DFlash validation).
 - `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompts
-  and OpenCode integration (`strata-muse/muse-q4kxl-32k`).
+  and OpenCode options.
+- `PRESETS-2026-12.md` — six launch presets (`-Preset`), client settings by
+  use case, and OpenCode option mapping.
 - `AGENTS.md` — workspace guide, protocol and machine state for future runs.
 - `scripts/real_prompt_tests.py` — real-prompt client (`short`: coding +
   screenshot; `long`: codebase constant retrieval).
@@ -181,8 +208,8 @@ before stopping it and waits for port clear + idle VRAM.
   video QA clip (code 73915).
 - `assets/screenshot-round2.png` — real Qwen4 visual-QA Round 2 screenshot
   used for the real screenshot test (1,033,767 bytes).
-- `scripts/start_muse_glimmer.ps1`, `scripts/stop_muse_glimmer.ps1` — server
-  helpers.
+- `scripts/start_muse_glimmer.ps1`, `scripts/stop_muse_glimmer.ps1` — headless
+  llama-server helpers with six `-Preset` profiles and `-ListPresets`.
 - `results/muse-glimmer-2026-12/` — raw JSON/CSV/samples, launch configs,
   engine/load logs for baseline Q4/Q5, DFlash probes, effort sweep, tool/code2,
   vision, video, long-context, real-prompt (`real-short-*`, `real-long-*`) and

@@ -5,7 +5,8 @@ recommendations for this machine (RTX 4090 24 GB, 128 GB DDR5-4000, display on
 the RTX 4090, Windows 11, llama.cpp b13510) and records the follow-up tests run
 to validate each recommendation. Every number was measured on this machine on
 2026-12-19 unless marked upstream. Full baseline report:
-[MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
+[MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md). Ready-made
+server presets and client settings: [PRESETS-2026-12.md](PRESETS-2026-12.md).
 
 ## Configurations referenced below
 
@@ -155,10 +156,14 @@ $srvPid = [int](Get-Content .\logs\muse-glimmer-q4_k_xl-ctx262144.pid -Raw).Trim
 ```
 
 Current state at the end of this follow-up (2026-12-19): Q4-32K baseline is
-running on `http://127.0.0.1:18097/v1` (PID **61144**, alias
+running on `http://127.0.0.1:18097/v1` (PID **64924**, alias
 `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, ~17.87 GiB VRAM used /
-~6.27 GiB free). OpenCode has the option `strata-muse/muse-q4kxl-32k` mapped
-to this server (clean backup `opencode.jsonc.bak-before-muse-20261219-clean`).
-All Q5/DFlash/long-context servers, the DeepSeek Coder server and the Swift
-server are stopped. Stop with
+~6.27 GiB free). Launch presets are in
+[PRESETS-2026-12.md](PRESETS-2026-12.md). OpenCode has four
+`strata-muse` options (`muse-q4kxl-32k`, `muse-q4kxl-262k`, `muse-q5kxl-32k`,
+`muse-q5kxl-131k`); clean backups are
+`opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes) and
+`opencode.jsonc.bak-before-muse-presets-20261219-223602` (8,848 bytes). All
+Q5/DFlash/long-context servers, the DeepSeek Coder server and the Swift server
+are stopped. Stop with
 `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`.

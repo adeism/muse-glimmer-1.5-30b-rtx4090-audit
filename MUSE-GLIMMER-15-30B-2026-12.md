@@ -28,8 +28,9 @@ Full raw JSON/CSV/samples and logs are in `results/muse-glimmer-2026-12/`.
 **Use-case playbook and follow-up tests:** [USE-CASES-2026-12.md](USE-CASES-2026-12.md)
 adds per-use-case recommendations and the validation runs below (effort sweep,
 tool calling, second code task, video, 262K/131K context, DFlash quality and
-extended decode). Real-prompt tests and the OpenCode option are in
-[REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md).
+extended decode). Real-prompt tests and the OpenCode options are in
+[REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md); launch presets and client
+settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md).
 
 ## Machine and software state
 
@@ -437,11 +438,14 @@ all raw files are timestamped in `results/muse-glimmer-2026-12/`.
 Server state at the end of this audit (2026-12-19):
 
 - **Running:** `UD-Q4_K_XL` on `http://127.0.0.1:18097/v1` (alias
-  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **61144**, 32,768 context, no
+  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **64924**, 32,768 context, no
   DFlash, q8_0 KV, mmproj Q4_K_M on GPU; ~17.9 GiB VRAM used, 6.3 GiB free).
-  Web UI is at `http://127.0.0.1:18097/`. OpenCode option
-  `strata-muse/muse-q4kxl-32k` points to this server (see
-  [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md)).
+  Web UI is at `http://127.0.0.1:18097/`. OpenCode options
+  `strata-muse/muse-q4kxl-32k` (32K), `muse-q4kxl-262k` (262K),
+  `muse-q5kxl-32k` (32K), `muse-q5kxl-131k` (131K) exist; see
+  [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md) and
+  [PRESETS-2026-12.md](PRESETS-2026-12.md). `-Preset <name>` on
+  `scripts/start_muse_glimmer.ps1` selects preconfigured launch settings.
 - Stopped: all Q5 servers (baseline and DFlash), Q4 DFlash, the DeepSeek
   ISTA-DAS-Coder server, and the Qwen4/Swift server.
 - Start Q4 (dry run without `-Run`; add `-Run` to launch):
@@ -467,7 +471,9 @@ Tracked in this repository:
 - `REAL-PROMPTS-2026-12.md` — real coding task, real screenshot QA, 67k-token
   codebase QA, and OpenCode option `strata-muse/muse-q4kxl-32k`.
 - `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompt
-  results and OpenCode option `strata-muse/muse-q4kxl-32k`.
+  results and the four OpenCode `strata-muse` model options.
+- `PRESETS-2026-12.md` — six server presets, client settings by use case,
+  OpenCode option mapping and validation.
 - `AGENTS.md` — workspace guide, protocol and environment state.
 - `scripts/bench_muse_glimmer.py` — benchmark client (includes `tool`,
   `code2`, `vision`, `video` tests).

@@ -108,38 +108,42 @@ The answers were returned as JSON with all keys; both were graded by exact
 string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
 `ds41_slot_gb_default` is equivalent to the source string `"2"`.
 
-## OpenCode integration (added and smoke-tested)
+## OpenCode integration (added, expanded and smoke-tested)
 
-- Config: `C:\Users\MSI\.config\opencode\opencode.jsonc` (JSONC, 8,848 bytes
-  after edit); clean pre-Muse backup:
-  `C:\Users\MSI\.config\opencode\opencode.jsonc.bak-before-muse-20261219-clean`
-  (7,766 bytes; diff against current is only the 24-line `strata-muse`
-  block). To revert, copy that backup over `opencode.jsonc` and run
-  `opencode reload`.
-- Added provider `strata-muse`:
+- Config: `C:\Users\MSI\.config\opencode\opencode.jsonc` (JSONC, **11,209
+  bytes** after adding the preset options). Backups:
+  - `opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes; no Muse
+    block — remove Muse entirely by restoring this and running `opencode reload`);
+  - `opencode.jsonc.bak-before-muse-presets-20261219-223602` (8,848 bytes;
+    state with only the original `muse-q4kxl-32k` option — restore this to
+    drop the later preset options).
+- Provider `strata-muse`:
   - name: `Strata | Muse Glimmer 1.5 30B (fixed :18097)`;
   - package `@opencode/ai/providers/openai-compatible`, settings
     `baseURL: http://127.0.0.1:18097/v1`, `apiKey: local`;
-  - model option **`strata-muse/muse-q4kxl-32k`**:
-    - `modelID: muse-glimmer-1.5-30b-ud-q4_k_xl`
-    - name: `Muse Glimmer 1.5 30B Q4_K_XL | 32K, vision+video | Q4 baseline (launch Q4 server on :18097)`
-    - limit context `32768`, output `16384`; capabilities tools true,
-      input `text`, `image`, output `text`;
-    - `compatibility.reasoningField: reasoning_content`;
-    - default `body.reasoning_effort: low`; variants `#low`, `#medium`,
-      `#high`, `#xhigh` with matching `reasoning_effort` body values. No `off`
-      variant: Muse's template accepts only low/medium/high/xhigh.
+  - four model options (all share 16,384 output limit, tools + input
+    `text`/`image`, `reasoningField: reasoning_content`, default
+    `reasoning_effort: low`, variants `#low/#medium/#high/#xhigh`, no `off`):
+
+| OpenCode option | modelID | Context limit | Launch server with |
+|---|---|---:|---|
+| `strata-muse/muse-q4kxl-32k` | `muse-glimmer-1.5-30b-ud-q4_k_xl` | 32,768 | `-Preset chat-fast` or `coding-fast` (DFlash same alias) |
+| `strata-muse/muse-q4kxl-262k` | `muse-glimmer-1.5-30b-ud-q4_k_xl` | 262,144 | `-Preset long-context-q4` |
+| `strata-muse/muse-q5kxl-32k` | `muse-glimmer-1.5-30b-ud-q5_k_xl` | 32,768 | `-Preset quality-q5` or `q5-dflash-experimental` |
+| `strata-muse/muse-q5kxl-131k` | `muse-glimmer-1.5-30b-ud-q5_k_xl` | 131,072 | `-Preset long-context-q5` (CPU mmproj; vision slow) |
+
   - The default OpenCode model (`opencode-go/deepseek-v4.1-flash`) and other
-    providers were not changed. Only the Q4 32K option was added (the running
-    server alias matches it); Q5/DFlash are started with the repo scripts and
-    share the same `:18097` port, so stop/start the matching server first.
+    providers were not changed. Only one server runs on `:18097`, so launch
+    the matching preset before selecting an option; see
+    [PRESETS-2026-12.md](PRESETS-2026-12.md).
 - Validation performed while Q4 baseline was running on `:18097`:
   - `opencode debug config` → exit 0.
-  - `opencode models` → `strata-muse/muse-q4kxl-32k` listed (and no
+  - `opencode models` → all four `strata-muse/*` options listed (and no
     `local-router`).
   - `opencode reload` → `Configuration reloaded`.
   - `opencode run --standalone --auto -m strata-muse/muse-q4kxl-32k "Reply with exactly: MUSE_OPENCODE_OK"`
-    → exit 0, output `MUSE_OPENCODE_OK`.
+    → exit 0, output `MUSE_OPENCODE_OK` (repeated after final restart:
+    `MUSE_PRESET_SMOKE_OK`).
   - `opencode run --standalone --auto -m strata-muse/muse-q4kxl-32k#low "Reply with exactly: MUSE_OPENCODE_VARIANT_OK"`
     → exit 0, output `MUSE_OPENCODE_VARIANT_OK`.
   - PowerShell surfaces `opencode.cmd` ANSI output as a NativeCommandError
@@ -156,9 +160,9 @@ string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
 - Q4 262K and Q5 131K use different context sizes and Q5 uses CPU mmproj; both
   answered the same 67,429-token prompt. The 1,048,576-token train context
   remains untested.
-- OpenCode option is static for Q4 32K; it does not cover the 262K context or
-  Q5/DFlash automatically. The DFlash server uses the same alias/modelID so
-  the same option works while Q4-DFlash is running (same 32K context).
+- OpenCode options are static and require launching the matching server
+  preset on `:18097`; only one server can run at a time. Q4 `chat-fast` and
+  `coding-fast` share the 32K option/alias; Q5 options require Q5 presets.
 - Reasoning tokens count in completion tokens; `reasoning_effort=high` made
   responses ~4× longer with the same pass result on these tasks.
 
@@ -166,15 +170,18 @@ string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
 
 - `scripts/real_prompt_tests.py` — coding/screenshot (`--suite short`) and
   long codebase (`--suite long`) client; writes JSON + CSV.
+- `scripts/start_muse_glimmer.ps1` — `-Preset` / `-ListPresets` (see
+  [PRESETS-2026-12.md](PRESETS-2026-12.md)).
 - `assets/screenshot-round2.png` — real Qwen4 visual-QA Round 2 screenshot
   (1,033,767 bytes, sha256 `7ec221a2…3f53e`).
 - `results/muse-glimmer-2026-12/real-short-*` — Q4 low/high, Q4-DFlash low,
   Q5 low JSON/CSV; `real-long-*` — Q4 262K and Q5 131K CPUproj JSON/CSV +
   `-engine.txt` logs.
-- Local OpenCode config/backup outside the repo:
-  `C:\Users\MSI\.config\opencode\opencode.jsonc` and
-  `opencode.jsonc.bak-before-muse-20261219-clean`.
+- Local OpenCode config/backups outside the repo:
+  `C:\Users\MSI\.config\opencode\opencode.jsonc` (11,209 bytes),
+  `opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes),
+  `opencode.jsonc.bak-before-muse-presets-20261219-223602` (8,848 bytes).
 - Final state: Q4 32K baseline running on `http://127.0.0.1:18097/v1`
-  (alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **61144**, ~17.87 GiB VRAM
+  (alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **64924**, ~17.87 GiB VRAM
   used / ~6.27 GiB free); all Q5/DFlash/long-context/DeepSeek/Swift servers
   stopped. D: 154.1 GiB free.

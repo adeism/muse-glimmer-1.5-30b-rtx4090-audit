@@ -18,12 +18,96 @@ param(
     [switch]$Dflash,
     [string]$ExtraArgs = '',
     [string]$Label = '',
+    [ValidateSet('', 'chat-fast', 'coding-fast', 'quality-q5', 'long-context-q4', 'long-context-q5', 'q5-dflash-experimental')]
+    [string]$Preset = '',
+    [switch]$ListPresets,
     [int]$ReadyTimeoutSeconds = 900,
     [int]$MinVramMiB = 15000,
     [switch]$Run
 )
 
 $ErrorActionPreference = 'Stop'
+
+$presets = [ordered]@{
+    'chat-fast' = [ordered]@{
+        quant = 'Q4_K_XL'; context = 32768; dflash = $false; noMmapProjOffload = $false
+        label = 'muse-chat-q4-32k'
+        use_case = 'Quick chat / Q&A / summaries; full headroom, fastest reliable startup'
+        opencode = 'strata-muse/muse-q4kxl-32k'
+        expected = '~53.5 tok/s decode; ~6.2 GiB VRAM free; 32K context'
+    }
+    'coding-fast' = [ordered]@{
+        quant = 'Q4_K_XL'; context = 32768; dflash = $true; noMmapProjOffload = $false
+        label = 'muse-coding-q4-32k-dflash'
+        use_case = 'Coding agent / tool calls / vision-fast; DFlash-2 accelerates decode'
+        opencode = 'strata-muse/muse-q4kxl-32k'
+        expected = '~97 tok/s decode (256-token mean); ~3.8 GiB VRAM free; 32K context'
+    }
+    'quality-q5' = [ordered]@{
+        quant = 'Q5_K_XL'; context = 32768; dflash = $false; noMmapProjOffload = $false
+        label = 'muse-quality-q5-32k'
+        use_case = 'Quality-leaning short text/vision task (upstream lower KLD); single slot'
+        opencode = 'strata-muse/muse-q5kxl-32k'
+        expected = '~41 tok/s decode; ~0.9 GiB VRAM free; 32K context'
+    }
+    'long-context-q4' = [ordered]@{
+        quant = 'Q4_K_XL'; context = 262144; dflash = $false; noMmapProjOffload = $false
+        label = 'muse-long-q4-262k'
+        use_case = 'Long-context code/logs/retrieval on Q4 (tested to 180k-token prefill)'
+        opencode = 'strata-muse/muse-q4kxl-262k'
+        expected = '~53.6 tok/s decode; ~4.3 GiB VRAM free; 262K context'
+    }
+    'long-context-q5' = [ordered]@{
+        quant = 'Q5_K_XL'; context = 131072; dflash = $false; noMmapProjOffload = $true
+        label = 'muse-long-q5-131k-cpummproj'
+        use_case = 'Long-context Q5 text-only (CPU mmproj avoids VRAM-pressure prefill collapse)'
+        opencode = 'strata-muse/muse-q5kxl-131k'
+        expected = '~2.8k tok/s prefill on long prompts; CPU vision slow (~19.6 s/image); 131K context'
+    }
+    'q5-dflash-experimental' = [ordered]@{
+        quant = 'Q5_K_XL'; context = 32768; dflash = $true; noMmapProjOffload = $true
+        label = 'muse-q5-32k-dflash-cpummproj'
+        use_case = 'Experimental max-speed Q5 (CPU mmproj required; tight VRAM)'
+        opencode = 'strata-muse/muse-q5kxl-32k'
+        expected = '~82 tok/s decode (256-token mean); ~0.54 GiB VRAM free; CPU vision ~20 s/image'
+    }
+}
+
+if ($ListPresets) {
+    foreach ($k in $presets.Keys) {
+        $p = $presets[$k]
+        Write-Host ("{0,-22} quant={1} ctx={2} dflash={3} cpu_mmproj={4} label={5}" -f $k, $p.quant, $p.context, $p.dflash, $p.noMmapProjOffload, $p.label)
+        Write-Host ("  use case : {0}" -f $p.use_case)
+        Write-Host ("  opencode : {0} | expected: {1}" -f $p.opencode, $p.expected)
+    }
+    exit 0
+}
+
+$presetNote = $null
+if ($Preset) {
+    $presetNote = $presets[$Preset]
+    if ($PSBoundParameters.ContainsKey('Quant') -and $Quant -ne $presetNote.quant) {
+        throw "Preset '$Preset' uses Quant=$($presetNote.quant); do not pass a conflicting -Quant."
+    }
+    if ($PSBoundParameters.ContainsKey('Context') -and $Context -ne $presetNote.context) {
+        throw "Preset '$Preset' uses Context=$($presetNote.context); do not pass a conflicting -Context."
+    }
+    if ($PSBoundParameters.ContainsKey('Dflash') -and [bool]$Dflash -ne [bool]$presetNote.dflash) {
+        throw "Preset '$Preset' sets Dflash=$($presetNote.dflash); do not pass a conflicting -Dflash."
+    }
+    if ($PSBoundParameters.ContainsKey('NoMmapProjOffload') -and [bool]$NoMmapProjOffload -ne [bool]$presetNote.noMmapProjOffload) {
+        throw "Preset '$Preset' sets NoMmapProjOffload=$($presetNote.noMmapProjOffload); do not pass a conflicting -NoMmapProjOffload."
+    }
+    if ($PSBoundParameters.ContainsKey('Label') -and $Label -ne $presetNote.label) {
+        throw "Preset '$Preset' uses Label=$($presetNote.label); do not pass a conflicting -Label."
+    }
+    $Quant = $presetNote.quant
+    $Context = [int]$presetNote.context
+    $Dflash = [bool]$presetNote.dflash
+    $NoMmapProjOffload = [bool]$presetNote.noMmapProjOffload
+    $Label = $presetNote.label
+}
+
 $exe = Join-Path $LlamaDir 'llama-server.exe'
 $model = switch ($Quant) {
     'Q4_K_XL' { 'Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf' }
@@ -107,11 +191,19 @@ $launch = [ordered]@{
     port = $Port
     host = '127.0.0.1'
     engine_label = "llama.cpp-b13510-Muse-Glimmer-1.5-30B-$Quant"
+    preset = if ($Preset) { $Preset } else { $null }
+    preset_use_case = if ($presetNote) { $presetNote.use_case } else { $null }
+    opencode_option = if ($presetNote) { $presetNote.opencode } else { $null }
+    expected = if ($presetNote) { $presetNote.expected } else { $null }
     started_at = (Get-Date).ToString('s')
 }
 $launch | ConvertTo-Json -Depth 6 | Set-Content $cfgPath -Encoding utf8
 
 Write-Host 'Muse Glimmer 1.5 30B local audit server' -ForegroundColor Cyan
+if ($presetNote) {
+    Write-Host "  preset    : $Preset - $($presetNote.use_case)" -ForegroundColor Cyan
+    Write-Host "  opencode  : $($presetNote.opencode) | expected: $($presetNote.expected)"
+}
 Write-Host "  quant     : $Quant ($model)"
 Write-Host "  alias     : $alias"
 Write-Host "  url       : http://127.0.0.1:$Port/v1"

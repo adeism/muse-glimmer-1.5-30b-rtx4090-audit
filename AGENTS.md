@@ -72,23 +72,26 @@ Do not commit models or old audit artifacts here.
   `adeism/deepseek-v4.1-flash-1214-rtx4090-audit`); Basalt on `:18098`.
   Only one engine/model on the GPU at a time. Port `18097` belongs to this
   Muse audit while testing. Ports `8080`/`18080` are an unrelated WSL web app.
-- **OpenCode (Muse option added 2026-12-19 on user request):** config
-  `C:\Users\MSI\.config\opencode\opencode.jsonc` (8,848 bytes; JSONC) has
+- **OpenCode (Muse presets added 2026-12-19):** config
+  `C:\Users\MSI\.config\opencode\opencode.jsonc` (11,209 bytes; JSONC) has
   provider `strata-muse` (`baseURL http://127.0.0.1:18097/v1`, apiKey
-  `local`) with option `strata-muse/muse-q4kxl-32k` → modelID
-  `muse-glimmer-1.5-30b-ud-q4_k_xl`, context 32768, output 16384, tools +
-  image input, `reasoningField: reasoning_content`, default
-  `reasoning_effort: low`, variants `#low/#medium/#high/#xhigh` (no `off`;
-  Muse's template rejects/does not support off). Clean pre-Muse backup:
-  `opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes; current diff
-  is exactly the 24-line Muse block). Requires Q4 32K server on `:18097`;
-  Q4-DFlash uses the same alias/modelID, Q5 uses a different alias so it is
-  not covered. The default remote model (`opencode-go/deepseek-v4.1-flash`)
-  is unchanged. Validate with `opencode debug config`, `opencode models`
-  (lists `strata-muse/muse-q4kxl-32k`), `opencode reload`, and smoke
-  `opencode run --standalone --auto -m strata-muse/muse-q4kxl-32k "Reply with exactly: MUSE_OPENCODE_OK"`
+  `local`) with four options, all default `reasoning_effort: low`, variants
+  `#low/#medium/#high/#xhigh` (no `off`):
+  - `muse-q4kxl-32k` → modelID `muse-glimmer-1.5-30b-ud-q4_k_xl`, ctx 32768
+    (presets `chat-fast`, `coding-fast`);
+  - `muse-q4kxl-262k` → same Q4 modelID, ctx 262144 (`long-context-q4`);
+  - `muse-q5kxl-32k` → modelID `muse-glimmer-1.5-30b-ud-q5_k_xl`, ctx 32768
+    (`quality-q5`, `q5-dflash-experimental`);
+  - `muse-q5kxl-131k` → same Q5 modelID, ctx 131072 (`long-context-q5`).
+  Backups: clean pre-Muse `opencode.jsonc.bak-before-muse-20261219-clean`
+  (7,766 bytes); pre-presets `opencode.jsonc.bak-before-muse-presets-20261219-223602`
+  (8,848 bytes, only the original Q4 32K option). Only one server on
+  `:18097`; launch the matching preset first. Default remote model
+  `opencode-go/deepseek-v4.1-flash` unchanged. Validate with
+  `opencode debug config`, `opencode models` (lists all four), `opencode
+  reload`, and smoke `opencode run --standalone --auto -m strata-muse/muse-q4kxl-32k "Reply with exactly: MUSE_OPENCODE_OK"`
   (also `#low` variant). Do not edit `opencode.jsonc` further unless asked.
-  Details: `REAL-PROMPTS-2026-12.md`.
+  Details: `REAL-PROMPTS-2026-12.md`, `PRESETS-2026-12.md`.
 
 ## Repository layout / where to look first
 
@@ -101,7 +104,10 @@ Do not commit models or old audit artifacts here.
   follow-up validation (effort sweep, tool calling, code2, video, 262K/131K
   long context, DFlash validation).
 - `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompts
-  and OpenCode option `strata-muse/muse-q4kxl-32k`.
+  and OpenCode options (`strata-muse/muse-q4kxl-32k`, `muse-q4kxl-262k`,
+  `muse-q5kxl-32k`, `muse-q5kxl-131k`).
+- `PRESETS-2026-12.md` — six server presets (`-Preset`), client settings by
+  use case, OpenCode option mapping and validation.
 - `scripts/bench_muse_glimmer.py` — benchmark client: smoke, identity,
   decode, prefill+needle, six-problem reasoning across reasoning_effort arms,
   thinking arithmetic probe, strict JSON, Python code (`code`, `code2`),
@@ -224,11 +230,18 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     screenshot QA 4/4 on all (Q4 low 3.96 s, high 11.36 s, Q4-DFlash 2.10 s,
     Q5 low 4.99 s); 67,429-token real Strata `serve/server.py` slice QA 5/5:
     Q4 262K 25.59 s / 3,180 tok/s prefill, Q5 131K CPUproj 31.99 s / 2,941
-    tok/s. OpenCode option `strata-muse/muse-q4kxl-32k` added, debug/models/
-    reload/smoke (default and `#low`) all exit 0 with expected text.
+    tok/s. OpenCode options added, debug/models/reload/smoke (default and
+    `#low`) all exit 0 with expected text.
+  - Presets (`PRESETS-2026-12.md`): `start_muse_glimmer.ps1 -ListPresets`
+    shows six presets (`chat-fast`, `coding-fast`, `quality-q5`,
+    `long-context-q4`, `long-context-q5`, `q5-dflash-experimental`); all six
+    dry-run cleanly, conflict guard works, and `-Preset coding-fast -Run`
+    actually started/stopped (PID 62952, launch JSON preset=coding-fast,
+    dflash=true, ctx=32768). OpenCode now lists four `strata-muse/*` options;
+    final config 11,209 bytes, backups 7,766 (pre-Muse) and 8,848 (pre-presets).
 - Full report: `MUSE-GLIMMER-15-30B-2026-12.md`; playbook
-  `USE-CASES-2026-12.md`; real prompts `REAL-PROMPTS-2026-12.md`; README
-  summary in sync.
+  `USE-CASES-2026-12.md`; real prompts `REAL-PROMPTS-2026-12.md`; presets
+  `PRESETS-2026-12.md`; README summary in sync.
 
 ## Benchmark protocol (mandatory for new measurements)
 
@@ -275,6 +288,12 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
 
 - Start Q4 (dry run first; add `-Run`):
   `.\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run`
+- Start a preset (dry run without `-Run`; `-ListPresets` lists all six;
+  conflicting explicit flags throw):
+  `.\scripts\start_muse_glimmer.ps1 -Preset coding-fast -Run`
+  (`chat-fast`, `coding-fast`, `quality-q5`, `long-context-q4`,
+  `long-context-q5`, `q5-dflash-experimental`; field/use-case mapping in
+  `PRESETS-2026-12.md`).
 - Start Q5:
   `.\scripts\start_muse_glimmer.ps1 -Quant Q5_K_XL -Context 32768 -Run`
   (add `-GpuLayers N`, `-NoMmapProjOffload`, `-ExtraArgs '...'`, `-Dflash`
@@ -285,13 +304,13 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
 - Server logs: `logs/<label>-stdout.log` (server stdout) and
   `logs/<label>-stderr.log` (llama.cpp errors/logs); PID file
   `logs/<label>.pid`; launch config `logs/<label>-launch.json`.
-- **Currently running (at end of 2026-12-19 follow-up):** Q4_K_XL baseline
-  on port 18097, PID **61144**, alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K
-  context, no DFlash, q8_0 KV, mmproj GPU; ~17.87 GiB VRAM used / ~6.27 GiB
-  free. OpenCode `strata-muse/muse-q4kxl-32k` points at this server. The
-  DeepSeek ISTA-DAS-Coder server and Swift server `:18099` are stopped. Stop
-  Muse (Q4) with
-  `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
+- **Currently running (at end of 2026-12-19 preset follow-up):** Q4_K_XL
+  baseline on port 18097, PID **64924**, alias
+  `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, q8_0 KV, mmproj
+  GPU; ~17.87 GiB VRAM used / ~6.27 GiB free. OpenCode
+  `strata-muse/muse-q4kxl-32k` points at this server. The DeepSeek
+  ISTA-DAS-Coder server and Swift server `:18099` are stopped. Stop Muse (Q4)
+  with `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
   before starting any other GPU server (DeepSeek `:18097`, Swift `:18099`,
   Basalt `:18098`). Do not restart them unless asked.
 
