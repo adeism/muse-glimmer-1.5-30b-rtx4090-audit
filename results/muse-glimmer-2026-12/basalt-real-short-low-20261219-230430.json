@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "kind": "muse-glimmer-real-prompts",
+  "suite": "short",
+  "created_at": "2026-12-19T23:04:31+07:00",
+  "metadata": {
+    "url": "http://127.0.0.1:18098",
+    "model": "Muse Glimmer 1.5 30B NVFP4",
+    "engine_label": "Basalt-RTX40-0.10.0-source-143e1d2-selfbuilt-CUDA12.9",
+    "effort": "low",
+    "config": "logs\\basalt-muse-32k\\launch.json",
+    "server_log": "logs\\basalt-muse-32k\\server.log",
+    "gpu_before": "19051 MiB, 5088 MiB",
+    "gpu_after_request": "19095 MiB, 5044 MiB",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.15"
+  },
+  "tests": {
+    "coding": {
+      "wall_s": 2.8834,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "import sys\nimport json\nimport math\nfrom collections import Counter\n\n\ndef main():\n    path = sys.argv[1]\n    total_events = 0\n    error_events = 0\n    bad_lines = 0\n    latencies = []\n    paths = Counter()\n\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            if not line.strip():\n                continue\n            try:\n                obj = json.loads(line)\n            except Exception:\n                bad_lines += 1\n                continue\n            if not isinstance(obj, dict):\n                bad_lines += 1\n                continue\n            # Validate required fields\n            if not all(k in obj for k in (\"ts\", \"level\", \"path\", \"latency_ms\")):\n                bad_lines += 1\n                continue\n            if not isinstance(obj[\"ts\"], str) or not isinstance(obj[\"level\"], str) or not isinstance(obj[\"path\"], str):\n                bad_lines += 1\n                continue\n            latency = obj[\"latency_ms\"]\n            if isinstance(latency, bool) or not isinstance(latency, (int, float)):\n                bad_lines += 1\n                continue\n            total_events += 1\n            if obj[\"level\"] == \"ERROR\":\n                error_events += 1\n            latencies.append(latency)\n            paths[obj[\"path\"]] += 1\n\n    if latencies:\n        latencies.sort()\n        rank = math.ceil(0.95 * len(latencies))\n        p95_latency_ms = latencies[rank - 1]\n    else:\n        p95_latency_ms = 0\n\n    if paths:\n        max_count = max(paths.values())\n        top_path = min(p for p, c in paths.items() if c == max_count)\n    else:\n        top_path = None\n\n    output = {\n        \"total_events\": total_events,\n        \"error_events\": error_events,\n        \"p95_latency_ms\": p95_latency_ms,\n        \"top_path\": top_path,\n        \"bad_lines\": bad_lines,\n    }\n    print(json.dumps(output))\n\n\nif __name__ == \"__main__\":\n    main()",
+      "reasoning_chars": 866,
+      "reasoning_tail": "t lines that are not valid JSON objects as bad_lines. So only check JSON parse and is dict. Might also need check types? Safer to treat missing/invalid fields as bad? Could risk. Probably tests only malformed JSON / non-object JSON (array, number). Use that.\n\nEdge empty: p95? n=0 then ? Need output number? Probably 0 ? top_path null ? Need decide. Probably tests non-empty. For empty, set p95 0? top_path None. Let's output 0 and null? Could be 0.0? Use 0.\n\nImplement main.\n\nPrint only JSON object.",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 400,
+        "completion_tokens": 662,
+        "total_tokens": 1062,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 203
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 400,
+        "prompt_ms": 381.9,
+        "prompt_per_token_ms": 0.955,
+        "prompt_per_second": 1047.4,
+        "predicted_n": 662,
+        "predicted_ms": 2453.1,
+        "predicted_per_token_ms": 3.706,
+        "predicted_per_second": 269.9,
+        "read_ms": 374.0,
+        "read_per_second": 1069.5,
+        "decode_windows": 88,
+        "decode_window_tokens": 662,
+        "draft_n": 1305,
+        "draft_n_accepted": 574
+      },
+      "response_id": "chatcmpl-abc9baf1136b4b498d653b54",
+      "prompt_chars": 1021,
+      "code_chars": 1889,
+      "code_head": "import sys\nimport json\nimport math\nfrom collections import Counter\n\n\ndef main():\n    path = sys.argv[1]\n    total_events = 0\n    error_events = 0\n    bad_lines = 0\n    latencies = []\n    paths = Counter()\n\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            if not line.strip():\n                continue\n            try:\n                obj = json.loads(line)\n            except Exception:\n                bad_lines += 1\n                continue\n            if not isinstance(obj, dict):\n                bad_lines += 1\n                continue\n            # Validate required fields\n            if not all(k in obj for k in (\"ts\", \"level\", \"path\", \"latency_ms\")):\n                bad_lines += 1\n                continue\n            if not isinstance(obj[\"ts\"], str) or",
+      "expected": {
+        "total_events": 20,
+        "error_events": 4,
+        "p95_latency_ms": 250.0,
+        "top_path": "/api/items",
+        "bad_lines": 1
+      },
+      "stdout": "{\"total_events\": 20, \"error_events\": 4, \"p95_latency_ms\": 250.0, \"top_path\": \"/api/items\", \"bad_lines\": 1}",
+      "stderr": "",
+      "correct": true
+    },
+    "screenshot": {
+      "wall_s": 2.1609,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "{\"scene\": \"A 3D water slalom course with a geometric mechanical pod approaching a large light-blue ring gate labeled GATE 07.\", \"mechanical_pod_visible\": true, \"has_humans_or_animals\": false, \"hud_visible\": true}",
+      "reasoning_chars": 441,
+      "reasoning_tail": "Look at screenshot, reply ONLY JSON object with exactly keys: \"scene\" (one short sentence describing main visual scene), \"mechanical_pod_visible\" (boolean), \"has_humans_or_animals\" (boolean), \"hud_visible\" (boolean). No markdown fences, no commentary.\n\nNeed determine: scene: 3D water slalom with pod approaching gate 07 etc. One short sentence.\n\nmechanical_pod_visible: true\nhas_humans_or_animals: false\nhud_visible: true\n\nOutput JSON only.",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1856,
+        "completion_tokens": 175,
+        "total_tokens": 2031,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 111
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1856,
+        "prompt_ms": 762.7,
+        "prompt_per_token_ms": 0.411,
+        "prompt_per_second": 2433.5,
+        "predicted_n": 175,
+        "predicted_ms": 765.1,
+        "predicted_per_token_ms": 4.372,
+        "predicted_per_second": 228.7,
+        "read_ms": 758.9,
+        "read_per_second": 2445.6,
+        "decode_windows": 27,
+        "decode_window_tokens": 175,
+        "draft_n": 390,
+        "draft_n_accepted": 148
+      },
+      "response_id": "chatcmpl-e7edf4b0d96f4e24b14e36ab",
+      "image_path": "D:\\Github\\muse-glimmer-1.5-30b-rtx4090-audit\\assets\\screenshot-round2.png",
+      "image_bytes": 1033767,
+      "image_sha256": "7ec221a28161d6c5e0ec5548e589f26bf0bf0262285a3ed18a1ef5979373f53e",
+      "expected": {
+        "mechanical_pod_visible": true,
+        "has_humans_or_animals": false,
+        "hud_visible": true,
+        "scene_keywords": [
+          "water",
+          "slalom",
+          "gate",
+          "pod",
+          "channel",
+          "ring"
+        ]
+      },
+      "answer_json": {
+        "scene": "A 3D water slalom course with a geometric mechanical pod approaching a large light-blue ring gate labeled GATE 07.",
+        "mechanical_pod_visible": true,
+        "has_humans_or_animals": false,
+        "hud_visible": true
+      },
+      "correct": 4,
+      "of": 4,
+      "parse_error": ""
+    }
+  },
+  "updated_at": "2026-12-19T23:04:36+07:00"
+}

@@ -30,7 +30,9 @@ adds per-use-case recommendations and the validation runs below (effort sweep,
 tool calling, second code task, video, 262K/131K context, DFlash quality and
 extended decode). Real-prompt tests and the OpenCode options are in
 [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md); launch presets and client
-settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md).
+settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md). Cross-engine
+Basalt-RTX40 test (Muse Glimmer 1.5 NVFP4, RTX 4090, upstream reference check):
+[BASALT-2026-12-19.md](BASALT-2026-12-19.md).
 
 ## Machine and software state
 
@@ -433,21 +435,34 @@ all raw files are timestamped in `results/muse-glimmer-2026-12/`.
   reasoning-low sample scored 5/6 (`D=3025` vs 385) and CPU vision took
   20.24 s; peak VRAM 23,602 MiB (537 free). Q5 DFlash remains experimental.
 
+- **Basalt-RTX40 cross-engine follow-up (`BASALT-2026-12-19.md`):** Ada fork
+  source `143e1d220` (upstream 0.10.0 + PR #65; upstream is Blackwell-only),
+  self-built CUDA 12.9, Meta NVFP4 pack hash identical to upstream
+  `jesdga/Muse-Glimmer-1.5-Basalt`. 32K decode 149.9/145.2/161.6 tok/s (mean
+  152.23), engine spec16 conv/struct/prose 146.0/547.1/108.0 tok/s; full quick
+  suite passed except parallel tool calls 1/2 (only `get_weather`; targeted
+  4/4 same) and one nonce-prefixed low reasoning sample 4/6 (targeted low 6/6
+  twice, medium/high 6/6, xhigh suite 6/6); video 2.18 s with shared FFmpeg 9
+  DLLs; real coding 2.88 s, screenshot 4/4 2.16 s, 67,429-token QA 5/5 28.12 s
+  at 262K (prefill 2,610 tok/s, decode 191.1 tok/s); 32K load 18,923 MiB used /
+  5,216 MiB free.
+
 ## Run and artifacts
 
 Server state at the end of this audit (2026-12-19):
 
 - **Running:** `UD-Q4_K_XL` on `http://127.0.0.1:18097/v1` (alias
-  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **64924**, 32,768 context, no
-  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; ~17.9 GiB VRAM used, 6.3 GiB free).
+  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **37916**, 32,768 context, no
+  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; 17,851 MiB VRAM used, 6,288 MiB free).
   Web UI is at `http://127.0.0.1:18097/`. OpenCode options
   `strata-muse/muse-q4kxl-32k` (32K), `muse-q4kxl-262k` (262K),
   `muse-q5kxl-32k` (32K), `muse-q5kxl-131k` (131K) exist; see
   [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md) and
   [PRESETS-2026-12.md](PRESETS-2026-12.md). `-Preset <name>` on
   `scripts/start_muse_glimmer.ps1` selects preconfigured launch settings.
-- Stopped: all Q5 servers (baseline and DFlash), Q4 DFlash, the DeepSeek
-  ISTA-DAS-Coder server, and the Qwen4/Swift server.
+- Stopped: all Q5 servers (baseline and DFlash), Q4 DFlash, the Basalt-RTX40
+  test server (port 18098), the DeepSeek ISTA-DAS-Coder server, and the
+  Qwen4/Swift server.
 - Start Q4 (dry run without `-Run`; add `-Run` to launch):
   `.\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run`
 - Start Q5:

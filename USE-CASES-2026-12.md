@@ -7,6 +7,7 @@ to validate each recommendation. Every number was measured on this machine on
 2026-12-19 unless marked upstream. Full baseline report:
 [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md). Ready-made
 server presets and client settings: [PRESETS-2026-12.md](PRESETS-2026-12.md).
+Cross-engine Basalt-RTX40 test: [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
 
 ## Configurations referenced below
 
@@ -80,6 +81,28 @@ files are `muse-q4_k_xl-ctx32768-20261219-201557.*` and
 | DFlash validation + extended decode | `muse-q4_k_xl-dflash-usecase-20261219-210058.*`, `muse-q5_k_xl-dflash-cpummproj-usecase-20261219-210204.*`, earlier `...-dflash-decode-...` probes | Q4: 256-token decode 102.45/94.96/94.84 (mean 97.42), accepted 451/933 (48.3%); all subset checks pass (reasoning low 6/6, thinking, JSON, code 6/6, code2 8/8, tool 2/2, vision 4/4 1.31 s, prefill 3/3). Q5: 256-token decode 76.45/83.95/86.78 (mean 82.39), accepted 467/889 (52.5%); subset passes except reasoning low 5/6 (`D=3025` vs 385), vision 4/4 20.24 s CPU, VRAM free min 537 MiB. |
 | Identity / caveat checks | baseline files | Both quants answered `"I am Muse Spark, developed by Meta."`; observed only. |
 | Real prompts (coding + real screenshot + 67k-token codebase QA) | `real-short-q4-low-20261219-213050.*`, `real-short-q4-high-20261219-213114.*`, `real-short-q4-dflash-low-20261219-213247.*`, `real-short-q5-low-20261219-213328.*`, `real-long-q4-262k-20261219-213421.*`, `real-long-q5-131k-cpummproj-20261219-213521.*` | All pass. Coding: Q4 low 12.72 s, Q4 high 52.37 s, Q4-DFlash 6.27 s, Q5 low 19.30 s. Screenshot 4/4: Q4 low 3.96 s, high 11.36 s, Q4-DFlash 2.10 s, Q5 low 4.99 s. 67,429-token codebase QA 5/5: Q4 262K 25.59 s (3,180 tok/s prefill), Q5 131K CPUproj 31.99 s (2,941 tok/s). Details: [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). OpenCode option `strata-muse/muse-q4kxl-32k` added and smoke-tested. |
+
+### Cross-engine alternative: Basalt-RTX40 (tested 2026-12-19)
+
+[Basalt-RTX40](BASALT-2026-12-19.md) (Ada fork of upstream Basalt 0.10.0,
+self-built source `143e1d220` with CUDA 12.9) ran the byte-exact Meta NVFP4
+pack on the same RTX 4090 at 32K and 262K context (`--kv int8 --vision
+dynamic --spec 16`), 18,923 MiB VRAM used / 5,216 MiB free at 32K load:
+
+- **Throughput:** 128-token ×3 decode mean **152.23 tok/s** (vs 53.40 Q4 and
+  103.14 Q4-DFlash llama.cpp; cross-engine/cross-quant, not A/B);
+  `basalt-bench` spec16 conv/struct/prose **146.0 / 547.1 / 108.0 tok/s**,
+  spec0 ~49–50 tok/s, 16K prefill 3,057 tok/s.
+- **Passed:** identity, JSON, `is_prime` 6/6, `merge_intervals` 8/8, vision
+  4/4 (2.01 s), video `73915` (2.18 s, shared FFmpeg 9 DLLs needed), real
+  coding 2.88 s, screenshot 4/4 2.16 s, 67,429-token codebase QA 5/5 in
+  28.12 s at 262K (prefill 2,610 tok/s vs llama.cpp 3,180; decode 191.1 vs
+  46.3 tok/s), six-problem reasoning `xhigh` 6/6 and targeted low/medium/high
+  6/6.
+- **Gaps:** single-turn two-tool test **1/2** (`read_file` missing; 4/4
+  retests got only `get_weather`); one nonce-prefixed `low` six-problem sample
+  4/6 (targeted low 6/6 twice). Upstream Basalt 0.10.0 is Blackwell-only; no
+  official fork release with Muse existed at test time.
 
 ### Interpretation and limits of the testing
 
@@ -156,14 +179,14 @@ $srvPid = [int](Get-Content .\logs\muse-glimmer-q4_k_xl-ctx262144.pid -Raw).Trim
 ```
 
 Current state at the end of this follow-up (2026-12-19): Q4-32K baseline is
-running on `http://127.0.0.1:18097/v1` (PID **64924**, alias
-`muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, ~17.87 GiB VRAM used /
-~6.27 GiB free). Launch presets are in
+running on `http://127.0.0.1:18097/v1` (PID **37916**, alias
+`muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, 17,851 MiB VRAM
+used / 6,288 MiB free). Launch presets are in
 [PRESETS-2026-12.md](PRESETS-2026-12.md). OpenCode has four
 `strata-muse` options (`muse-q4kxl-32k`, `muse-q4kxl-262k`, `muse-q5kxl-32k`,
 `muse-q5kxl-131k`); clean backups are
 `opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes) and
 `opencode.jsonc.bak-before-muse-presets-20261219-223602` (8,848 bytes). All
-Q5/DFlash/long-context servers, the DeepSeek Coder server and the Swift server
-are stopped. Stop with
+Q5/DFlash/long-context servers, the Basalt test server on 18098, the DeepSeek
+Coder server and the Swift server are stopped. Stop with
 `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`.

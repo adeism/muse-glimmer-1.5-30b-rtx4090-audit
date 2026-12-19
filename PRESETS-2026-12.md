@@ -101,10 +101,12 @@ preset.
   request `muse-glimmer-1.5-30b-ud-q4_k_xl`, launch JSON recorded
   `preset=coding-fast`, `dflash_enabled=true`, `context=32768`; stopped cleanly
   with `stop_muse_glimmer.ps1 -Label muse-coding-q4-32k-dflash`.
-- Final running state was restored to the default Q4 32K baseline (label
-  `muse-glimmer-q4_k_xl-ctx32768`, PID 64924, no DFlash, ~17.9 GiB VRAM used /
-  ~6.3 GiB free), which is equivalent to `chat-fast` and uses the existing
-  `strata-muse/muse-q4kxl-32k` OpenCode option.
+- Final running state after the 2026-12-19 Basalt test was restored to the
+  default Q4 32K baseline (label `muse-glimmer-q4_k_xl-ctx32768`, PID 37916,
+  no DFlash, 17,851 MiB VRAM used / 6,288 MiB free), which is equivalent to
+  `chat-fast` and uses the existing `strata-muse/muse-q4kxl-32k` OpenCode
+  option. The Basalt-RTX40 test server on 18098 is stopped; details in
+  [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
 
 ## Artifacts
 

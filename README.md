@@ -18,7 +18,7 @@ Q5 needs `--no-mmproj-offload` to fit and leaves only 649 MiB VRAM free.
 
 Full report: [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
 
-Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode options are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). Ready-made server presets and client settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md).
+Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode options are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). Ready-made server presets and client settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md). Cross-engine follow-up on Basalt-RTX40 is in [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
 
 ## Machine state at measurement
 
@@ -149,12 +149,40 @@ OpenCode variants) are tabulated in [PRESETS-2026-12.md](PRESETS-2026-12.md).
 - Details: [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md) and
   [PRESETS-2026-12.md](PRESETS-2026-12.md).
 
+### Basalt-RTX40 test (2026-12-19, see [BASALT-2026-12-19.md](BASALT-2026-12-19.md))
+
+- **Basalt-RTX40** (Ada fork, source commit `143e1d220`, upstream Basalt
+  0.10.0 + PR #65, self-built with CUDA 12.9 because no fork release with Muse
+  existed yet) ran the **Muse Glimmer 1.5 30B NVFP4** pack
+  (`Muse-Glimmer-1.5-30B-NVFP4.basalt`, 17.98 GiB, SHA-256
+  `81e22de2…385e`, byte-identical to upstream `jesdga/Muse-Glimmer-1.5-Basalt`)
+  on the RTX 4090 at 32,768 and 262,144 context with `--kv int8 --vision
+  dynamic --spec 16`.
+- **Throughput:** decode 128-token ×3 mean **152.23 tok/s** (149.9 / 145.2 /
+  161.6) vs 53.40 llama.cpp Q4 baseline and 103.14 Q4-DFlash (cross-engine /
+  different quant, not controlled A/B); engine fixtures with DFlash 2:
+  conv 146.0, struct 547.1 (98.75% acceptance), prose 108.0 tok/s; without
+  drafter 49–50 tok/s; 16K prefill 3,057 tok/s.
+- **Passed:** identity, strict JSON, code 6/6 + 8/8, vision 4/4 (2.01 s),
+  video `73915` (2.18 s, after adding shared FFmpeg 9 DLLs), real coding
+  2.88 s, real screenshot 4/4 2.16 s, 67,429-token codebase QA 5/5 in 28.12 s
+  at 262K context, six-problem reasoning 6/6 at `xhigh` and targeted
+  `low`/`medium`/`high`.
+- **Gaps:** tool calling returned only 1/2 requested parallel calls
+  (`get_weather`; `read_file` missing) in the suite and 4/4 targeted probes;
+  one nonce-prefixed `low` reasoning sample scored 4/6 while targeted reruns
+  scored 6/6 twice. VRAM after 32K load 18,923 MiB used / 5,216 MiB free;
+  weights 16.33 GiB (incl. 1.74 GiB drafter), load 4.3 s.
+- **Reference:** upstream `jesdga95/basalt` v0.10.0 includes Muse Glimmer 1.5
+  but targets Blackwell (`sm_120`/`sm_121`) only; the 4090 needs the Ada fork.
+  Raw JSON/CSV/logs are under `results/muse-glimmer-2026-12/basalt-*`.
+
 ## Quick start
 
 ```powershell
 cd D:\Github\muse-glimmer-1.5-30b-rtx4090-audit
 
-# Start Q4 (currently running from this audit on :18097, PID 64924)
+# Start Q4 (currently running from this audit on :18097, PID 37916)
 .\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run
 .\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768
 
@@ -176,7 +204,7 @@ $py = 'D:\Strata0213\terminal\current\python\python.exe'
   --config .\logs\muse-glimmer-q4_k_xl-ctx32768-launch.json `
   --server-log .\logs\muse-glimmer-q4_k_xl-ctx32768-stderr.log `
   --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
-  --llama-pid 64924 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
+  --llama-pid 37916 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
 ```
 
 `start_muse_glimmer.ps1` is a dry run unless `-Run` is passed; it refuses a
@@ -196,6 +224,9 @@ before stopping it and waits for port clear + idle VRAM.
   and OpenCode options.
 - `PRESETS-2026-12.md` — six launch presets (`-Preset`), client settings by
   use case, and OpenCode option mapping.
+- `BASALT-2026-12-19.md` — Basalt-RTX40 Muse Glimmer 1.5 NVFP4 test:
+  upstream reference check, engine bench, server suite, real prompts,
+  long context, caveats and artifacts.
 - `AGENTS.md` — workspace guide, protocol and machine state for future runs.
 - `scripts/real_prompt_tests.py` — real-prompt client (`short`: coding +
   screenshot; `long`: codebase constant retrieval).

@@ -182,6 +182,8 @@ string comparison (`str(got) == str(expected)`), so Q4's numeric `2` for
   `opencode.jsonc.bak-before-muse-20261219-clean` (7,766 bytes),
   `opencode.jsonc.bak-before-muse-presets-20261219-223602` (8,848 bytes).
 - Final state: Q4 32K baseline running on `http://127.0.0.1:18097/v1`
-  (alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **64924**, ~17.87 GiB VRAM
-  used / ~6.27 GiB free); all Q5/DFlash/long-context/DeepSeek/Swift servers
-  stopped. D: 154.1 GiB free.
+  (alias `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **37916**, 17,851 MiB VRAM
+  used / 6,288 MiB free); all Q5/DFlash/long-context/Basalt/DeepSeek/Swift
+  servers stopped. D: 154.1 GiB free. Cross-engine Basalt-RTX40 real-prompt
+  results (coding 2.88 s, screenshot 2.16 s, 67k long QA 28.12 s at 262K) are
+  in [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
