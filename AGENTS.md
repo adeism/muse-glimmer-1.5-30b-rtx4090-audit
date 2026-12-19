@@ -208,8 +208,13 @@ Do not commit models or old audit artifacts here.
   runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
   `muse-q5_k_xl-xhigh-probe-20261219-201033.*`. Never overwrite old results;
   add timestamped descriptive files.
-- `results/muse-glimmer-2026-12/strata/` — reserved Strata slot (README only;
-  no measured results yet; pending bring-up).
+- `results/muse-glimmer-2026-12/llamacpp/`, `basalt-cuda13/`, `strata/` —
+  live 2026-12-20 validation additions (new only; existing raw files
+  untouched): cross-engine eval JSONs, calibrated context sweeps (JSON/MD),
+  real long QA, Q4-DFlash sweet-spot probes, Q5 cliff probes, copied launch
+  configs/server logs, and Strata read-only probe transcript.
+- `results/muse-glimmer-2026-12/strata/` - reserved Strata slot (README only;
+  no measured results yet; blocked pending bring-up).
 - `logs/` (gitignored) — local server stdout/stderr logs, PID files.
 - `AGENTS.md` — workspace guide for future sessions.
 
@@ -329,12 +334,30 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     259,995: prefill 2,614.7 / 2,197.9 / 1,883.4 / 1,657.0 tok/s; decode
     176.5 / 162.3 / 145.8 / 121.2 tok/s; walls 25.58 / 60.21 / 105.05 /
     157.66 s; all needle ✓, cache_n=0, 512 max tokens; peak 21,265 MiB used /
-    2,874 free at 259,995; RAM peak 44.84 GiB. Restored final server is
-    llama.cpp Q4-32K PID 57160 (Basalt stopped, port 18098 clear).
+    2,874 free at 259,995; RAM peak 44.84 GiB.
+  - Live validation 2026-12-20 with new harnesses (`results/muse-glimmer-2026-12/llamacpp/`,
+    `basalt-cuda13/`, `strata/`): `llama.cpp` Q4 262K calibrated full ladder
+    7/7 OK all-3-depth needle pass (actual 2,032/14,530/30,084/60,000/119,548/
+    182,264/242,964; prefill 3,274.4→2,322.1 tok/s; filled decode 52.3→34.6;
+    warm TTFT 0.41–1.38 s; VRAM peak 20,116/4,023; real 67,429 QA 5/5 27.91 s);
+    Q4+DFlash 64K/96K/128K all pass (decode 98.39/98.98/96.34; free VRAM
+    3,308/3,088/2,866); Q5 48K/64K/128K q8_0 vs q4_0 all-3 needle pass
+    (128K q4_0 2,683.7 tok/s vs q8_0 collapse 262.8 tok/s; q4_0 free 440 MiB);
+    `Basalt-RTX40` CUDA 13 live eval all pass (decode 100.8/110.5/107.8) and
+    calibrated 7/7 ladder all pass (actual 2,032→242,964; prefill 3,164.6→
+    1,716.8; filled decode 183.3/204.5/151.9/220.8/123.3/126.5/114.4; VRAM
+    peak 20,835/3,304; warm TTFT tracked prefill, no prefix-cache reuse).
+    Strata read-only probe blocked: `strata scan` says Strata does not know
+    this model; engine 0.1.83 lacks Muse architecture strings (probe in
+    `results/muse-glimmer-2026-12/strata/strata-bringup-probe-20261220.txt`).
+    Final restored server: llama.cpp Q4-32K PID **48788** (port 18097,
+    17,831 MiB used / 6,308 MiB free); Basalt stopped (port 18098 clear).
 - Full report: `docs/full-audit.md`; playbook
   `docs/use-cases.md`; real prompts `docs/real-prompts.md`; presets
   `docs/presets.md`; Basalt tests `docs/engines/basalt-rtx40.md`,
-  `docs/engines/basalt-cuda13.md`; README summary in sync.
+  `docs/engines/basalt-cuda13.md`; cross-engine matrix
+  `docs/engines/comparison-matrix.md`; Strata bring-up
+  `docs/engines/strata-bringup.md`; README summary in sync.
 
 ## Context standard for all testing (updated 2026-12-19)
 
@@ -440,16 +463,17 @@ reporting rule:
 - Server logs: `logs/<label>-stdout.log` (server stdout) and
   `logs/<label>-stderr.log` (llama.cpp errors/logs); PID file
   `logs/<label>.pid`; launch config `logs/<label>-launch.json`.
-- **Currently running (at end of 2026-12-19 CUDA 13 Basalt test):** Q4_K_XL
-  baseline on port 18097, PID **57160**, alias
+- **Currently running (after live validation 2026-12-20):** Q4_K_XL baseline
+  on port 18097, PID **48788**, alias
   `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, q8_0 KV, mmproj
-  GPU; 18,187 MiB VRAM used / 5,952 MiB free. OpenCode
-  `strata-muse/muse-q4kxl-32k` points at this server. The Basalt CUDA 13 test
-  server on 18098 is stopped (port clear); DeepSeek ISTA-DAS-Coder and Swift
-  `:18099` are stopped. Stop Muse (Q4) with
+  GPU; 17,831 MiB VRAM used / 6,308 MiB free. OpenCode
+  `strata-muse/muse-q4kxl-32k` points at this server. The Basalt CUDA 13 live
+  test server on 18098 is stopped (port clear); DeepSeek ISTA-DAS-Coder and
+  Swift `:18099` are stopped. Stop Muse (Q4) with
   `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
   before starting any other GPU server (DeepSeek `:18097`, Swift `:18099`,
-  Basalt `:18098`). Do not restart them unless asked.
+  Basalt `:18098`). Do not restart them unless asked. `scripts/config.local.json`
+  exists locally (gitignored) with the machine's llama/Basalt paths.
 - **Basalt test launcher (manual, not a repo script; CUDA 13 build):** set
   PATH to `D:\cuda13\toolkit\bin`, `D:\cuda13\toolkit\bin\x64`,
   `D:\cuda13\toolkit\nvvm\bin`, FFmpeg shared bin,

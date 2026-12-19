@@ -1,9 +1,10 @@
 # Strata Muse Glimmer 1.5 30B Bring-Up Playbook — RTX 4090 (`sm_89`)
 
-**Status:** `TBD (Pending Bring-Up)`. No Strata Muse Glimmer 1.5 run exists in
-this repository yet. This is a ready-to-fill playbook: replace each
-`TBD (Pending Bring-Up)` field with measured facts and raw log paths after
-the bring-up attempt. **Do not invent numbers or patch details.**
+**Status:** `TBD (Pending Bring-Up)` — **read-only blocker confirmed
+2026-12-20**. No Strata Muse Glimmer 1.5 server run exists yet; this playbook
+stays ready-to-fill, and pending fields remain `TBD (Pending Bring-Up)` until
+an engine/converter fix is built and tested. **Do not invent numbers or patch
+details.**
 
 For context on the shared benchmark protocol see [comparison-matrix.md](comparison-matrix.md)
 and the context standard in [AGENTS.md](../../AGENTS.md). Patch conventions
@@ -11,32 +12,56 @@ are in [patches/README.md](../../patches/README.md).
 
 ## 1. Upstream Blocker
 
-**Status:** `TBD (Pending Bring-Up)`.
+**Status:** Blocked on read-only probe (2026-12-20); no engine server start
+was attempted because the model catalog/loader rejects the model first.
 
-Record here the exact blocker observed when trying to run Muse Glimmer 1.5
-30B on unmodified upstream Strata:
+Probe command (paths elided as `<STRATA_HOME>` / `<MODEL_DIR>`; full exact
+transcript saved in
+`results/muse-glimmer-2026-12/strata/strata-bringup-probe-20261220.txt`):
 
-- Exact error/stack trace (verbatim) or missing architecture/tensor/template
-  support encountered (for example: unknown model architecture, missing
-  DFlash-2/drafter support, template/reasoning-effort handling, vision/video
-  projector path, or CUDA architecture mismatch on `sm_89`).
-- Whether the blocker is in the core engine, vision projector, tokenizer/chat
-  template, or converter/loader.
-- Link to the upstream issue/commit if filed or resolved.
+```text
+Command: <STRATA_HOME>\python\python.exe <STRATA_HOME>\strata.py --version
+strata 0.2.33 (build 0.1.83; python 3.12.15 at <STRATA_HOME>\python\python.exe)
 
-`TBD (Pending Bring-Up)` — no blocker has been recorded in this repository.
+Command: <STRATA_HOME>\python\python.exe <STRATA_HOME>\strata.py scan "<MODEL_DIR>" --verify none
+  other    model       1.9 GB  dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+  other    mmproj      1.7 GB  mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf  (A picture reader file, not a model.)
+  other    model      15.7 GB  Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
+  other    model      21.8 GB  Muse-Glimmer-1.5-30B-UD-Q5_K_XL.gguf
+Strata does not know this model, or its files are a different build than any Strata publishes. Check the file's source.
+Your files are not changed.
+```
+
+Additional read-only evidence:
+
+- **Missing architecture/runtime support:** `strata.exe` engine binaries
+  (0.1.83 and 0.1.74, plus `strata-q4-lite.exe` and `strata-dsv41.exe`) contain
+  no case-insensitive `muse-glimmer` / `muse_glimmer` / `museglimmer` /
+  `muse glimmer` strings. The source checkout
+  `D:\Strata0213\src\strata` (HEAD `d2f096475817d4666c364c820b0ca830f751cfc5`)
+  has no Muse Glimmer references.
+- **Converter only:** the install ships
+  `third_party\strata-gguf-py\converter\conversion\muse_glimmer.py`
+  registering `MuseGlimmerForConditionalGeneration` / `MuseGlimmerAssistantModel`
+  for GGUF conversion, but no engine runtime architecture path is present.
+- **Blocker category:** model catalog/loader + engine architecture support
+  (not CUDA `sm_89`, vision projector, tokenizer/template, or DFlash-2; those
+  stages were never reached).
+- **Next required fix:** upstream Strata engine support (or a minimal patch)
+  for `muse-glimmer` plus a Strata pack/profile for this model; no patch file
+  exists yet.
 
 ## 2. Pinned Base Commit and Toolchain
 
 | Field | Value |
 |---|---|
-| Strata repository URL | `TBD (Pending Bring-Up)` |
-| Pinned base commit hash | `TBD (Pending Bring-Up)` |
+| Strata repository URL | `TBD (Pending Bring-Up)` — local source checkout observed at `D:\Strata0213\src\strata`; remote URL not recorded |
+| Pinned base commit hash | Terminal/engine build probed: `strata 0.2.33` (build `0.1.83`, terminal COMMIT `4f07a6b1821ddb9f367ed113d68341d7761b1ceb`); local source checkout `d2f096475817d4666c364c820b0ca830f751cfc5` |
 | Target GPU architecture | `sm_89` (RTX 4090 24 GB, driver observed locally: 616.92) |
-| Compiler / build system | `TBD (Pending Bring-Up)` |
+| Compiler / build system | `TBD (Pending Bring-Up)` — prebuilt terminal/engine binaries used for probe; no build attempted |
 | Rust version (if applicable) | `TBD (Pending Bring-Up)` |
 | CUDA version / cuBLAS | `TBD (Pending Bring-Up)` |
-| Python / runtime venv | `TBD (Pending Bring-Up)` |
+| Python / runtime venv | Strata terminal private runtime: Python 3.12.15 at `<STRATA_HOME>\python\python.exe` |
 | Windows prerequisites | `TBD (Pending Bring-Up)` (record Windows 11 build, MSVC/toolchain, driver; add FFmpeg DLLs if video is enabled) |
 | Linux prerequisites | `TBD (Pending Bring-Up)` (record distro, compiler/CUDA, Python/venv) |
 

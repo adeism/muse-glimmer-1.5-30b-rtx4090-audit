@@ -319,3 +319,4 @@ Start-Sleep -Seconds 2
 $m = (Invoke-RestMethod "http://$resolvedHost`:$Port/v1/models" -TimeoutSec 5).data[0]
 $used = [int](& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | Select-Object -First 1)
 Write-Host ("READY pid={0} model={1} vram_used={2} MiB url=http://{3}:{4}/ config={5}" -f $proc.Id, $m.id, $used, $resolvedHost, $Port, $cfgPath) -ForegroundColor Green
+exit 0

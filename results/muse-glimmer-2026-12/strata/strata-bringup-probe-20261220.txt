@@ -1,0 +1,16 @@
+﻿# Strata Muse Glimmer 1.5 bring-up probe (2026-12-20, read-only)
+
+Command: C:\Users\MSI\AppData\Local\Strata\terminal\0.1.83\python\python.exe C:\Users\MSI\AppData\Local\Strata\terminal\0.1.83\strata.py --version
+strata 0.2.33 (build 0.1.83; python 3.12.15 at C:\Users\MSI\AppData\Local\Strata\terminal\0.1.83\python\python.exe)
+
+Command: C:\Users\MSI\AppData\Local\Strata\terminal\0.1.83\python\python.exe C:\Users\MSI\AppData\Local\Strata\terminal\0.1.83\strata.py scan "D:\llm-models\Muse-Glimmer-1.5-30B-GGUF" --verify none
+other    model       1.9 GB  dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+  other    mmproj      1.7 GB  mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf  (A picture reader file, not a model.)
+  other    model      15.7 GB  Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
+  other    model      21.8 GB  Muse-Glimmer-1.5-30B-UD-Q5_K_XL.gguf
+Strata does not know this model, or its files are a different build than any Strata publishes. Check the file's source.
+Your files are not changed.
+
+Engine binary architecture string probe (strata.exe 0.1.83 and 0.1.74, strata-q4-lite.exe, strata-dsv41.exe):
+No ASCII/UTF-8 case-insensitive hits for muse-glimmer / muse_glimmer / museglimmer / muse glimmer in any engine binary.
+Strata source checkout (D:\Strata0213\src\strata): no muse-glimmer references; only third_party\strata-gguf-py converter\conversion\muse_glimmer.py exists.

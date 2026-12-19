@@ -1,7 +1,9 @@
 # Strata results slot (pending bring-up)
 
-No Strata Muse Glimmer 1.5 30B runs are recorded yet. This directory is the
-reserved output location for:
+No Strata Muse Glimmer 1.5 30B runs are recorded yet. A read-only blocker
+probe is saved as `strata-bringup-probe-20261220.txt` (`strata scan` reports
+the model is unknown and engine 0.1.83 has no Muse architecture support).
+This directory is the reserved output location for:
 
 - `scripts/run_cross_engine_eval.py --engine strata` (saved as
   `cross-engine-eval-strata-<timestamp>.json`)

@@ -1,0 +1,579 @@
+{
+  "engine": "llamacpp",
+  "base_url": "http://127.0.0.1:18097",
+  "model": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+  "timestamp": "2026-12-20T00:24:20+07:00",
+  "metrics": {
+    "all_checks_passed": true,
+    "decode_runs": 3,
+    "decode_tok_s": {
+      "mean": 53.46,
+      "min": 53.4,
+      "max": 53.52,
+      "values": [
+        53.40074047698418,
+        53.45603173459388,
+        53.51663399518884
+      ]
+    },
+    "decode_wall_s": {
+      "mean": 17.91,
+      "min": 15.19,
+      "max": 19.27,
+      "values": [
+        15.188,
+        19.265,
+        19.266
+      ]
+    },
+    "probe_walls_s": {
+      "identity": 2.328,
+      "reasoning_17x23": 0.797,
+      "strict_json": 4.265,
+      "is_prime": 3.86
+    },
+    "sampling": {
+      "temperature_identity": 0.0,
+      "temperature_other_probes_and_decode": 1.0,
+      "top_p": 0.95,
+      "top_k": 64,
+      "seed": 42,
+      "reasoning_effort": "low",
+      "max_tokens": 1024,
+      "cache_prompt": false
+    },
+    "protocol": {
+      "transport": "SSE stream=true with stream_options.include_usage; JSON fallback",
+      "content_fields": [
+        "message.content",
+        "message.reasoning_content / reasoning"
+      ],
+      "is_prime_cases": 6,
+      "identity_special_token_pattern": "<\\|[^|>\\n]{1,64}\\|>|<｜[^｜>\\n]{1,64}｜>|\\[/?INST\\]|<<?/?SYS>>|</?s>"
+    }
+  },
+  "checks": {
+    "identity": {
+      "passed": true,
+      "ok": true,
+      "observed_content": "I am Muse Spark, developed by Meta.",
+      "special_token_leak": false,
+      "special_token_matches": [],
+      "mentions_muse": true,
+      "finish_reason": "stop",
+      "error": "",
+      "note": "No exact phrase is required; pass = response OK, non-empty content, and no special-token/template artifact leakage in content."
+    },
+    "reasoning_17x23": {
+      "passed": true,
+      "ok": true,
+      "expected": 391,
+      "observed_content": "391",
+      "reasoning_chars": 103,
+      "completion_tokens": 36,
+      "finish_reason": "stop",
+      "error": ""
+    },
+    "strict_json": {
+      "passed": true,
+      "ok": true,
+      "valid_schema": true,
+      "parse_error": "",
+      "observed_content": "[{\"city\": \"Tokyo\", \"country\": \"Japan\", \"population_millions\": 14.0, \"timezone\": \"Asia/Tokyo\"}, {\"city\": \"Lima\", \"country\": \"Peru\", \"population_millions\": 10.0, \"timezone\": \"America/Lima\"}, {\"city\": \"Cairo\", \"country\": \"Egypt\", \"population_millions\": 10.0, \"timezone\": \"Africa/Cairo\"}]",
+      "parsed": [
+        {
+          "city": "Tokyo",
+          "country": "Japan",
+          "population_millions": 14.0,
+          "timezone": "Asia/Tokyo"
+        },
+        {
+          "city": "Lima",
+          "country": "Peru",
+          "population_millions": 10.0,
+          "timezone": "America/Lima"
+        },
+        {
+          "city": "Cairo",
+          "country": "Egypt",
+          "population_millions": 10.0,
+          "timezone": "Africa/Cairo"
+        }
+      ],
+      "finish_reason": "stop",
+      "error": "",
+      "expected_keys": [
+        "city",
+        "country",
+        "population_millions",
+        "timezone"
+      ],
+      "expected_count": 3
+    },
+    "is_prime": {
+      "passed": true,
+      "ok": true,
+      "observed_content": "def is_prime(n):\n    if isinstance(n, bool) or not isinstance(n, int):\n        return False\n    if n < 2:\n        return False\n    if n == 2 or n == 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True",
+      "finish_reason": "stop",
+      "error": "",
+      "cases": [
+        {
+          "n": 1,
+          "want": false
+        },
+        {
+          "n": 2,
+          "want": true
+        },
+        {
+          "n": 17,
+          "want": true
+        },
+        {
+          "n": 21,
+          "want": false
+        },
+        {
+          "n": 97,
+          "want": true
+        },
+        {
+          "n": 100,
+          "want": false
+        }
+      ],
+      "execution": {
+        "fenced": false,
+        "code_chars": 356,
+        "passed": 6,
+        "of": 6,
+        "stdout": "[{\"n\": 1, \"want\": false, \"got\": false, \"ok\": true}, {\"n\": 2, \"want\": true, \"got\": true, \"ok\": true}, {\"n\": 17, \"want\": true, \"got\": true, \"ok\": true}, {\"n\": 21, \"want\": false, \"got\": false, \"ok\": true}, {\"n\": 97, \"want\": true, \"got\": true, \"ok\": true}, {\"n\": 100, \"want\": false, \"got\": false, \"ok\": true}]",
+        "stderr": "",
+        "returncode": 0,
+        "compile_or_test_error": "",
+        "results": [
+          {
+            "n": 1,
+            "want": false,
+            "got": false,
+            "ok": true
+          },
+          {
+            "n": 2,
+            "want": true,
+            "got": true,
+            "ok": true
+          },
+          {
+            "n": 17,
+            "want": true,
+            "got": true,
+            "ok": true
+          },
+          {
+            "n": 21,
+            "want": false,
+            "got": false,
+            "ok": true
+          },
+          {
+            "n": 97,
+            "want": true,
+            "got": true,
+            "ok": true
+          },
+          {
+            "n": 100,
+            "want": false,
+            "got": false,
+            "ok": true
+          }
+        ]
+      }
+    },
+    "decode_baseline": {
+      "passed": true,
+      "runs": 3,
+      "requested_runs": 3,
+      "max_tokens": 1024,
+      "decode_tok_s": {
+        "mean": 53.46,
+        "min": 53.4,
+        "max": 53.52,
+        "values": [
+          53.40074047698418,
+          53.45603173459388,
+          53.51663399518884
+        ]
+      },
+      "wall_s": {
+        "mean": 17.91,
+        "min": 15.19,
+        "max": 19.27,
+        "values": [
+          15.188,
+          19.265,
+          19.266
+        ]
+      },
+      "detail": [
+        {
+          "run": 1,
+          "nonce": "ccdaa00f1c21",
+          "ok": true,
+          "error": "",
+          "wall_s": 15.188,
+          "ttft_s": 0.203,
+          "prompt_tokens": 195,
+          "completion_tokens": 805,
+          "reasoning_tokens": null,
+          "finish_reason": "stop",
+          "prefill_tok_s": 1606.4852574083686,
+          "decode_tok_s": 53.40074047698418,
+          "server_decode_tok_s": 53.40074047698418,
+          "client_decode_tok_s": 53.65
+        },
+        {
+          "run": 2,
+          "nonce": "5434ab0f8ca4",
+          "ok": true,
+          "error": "",
+          "wall_s": 19.265,
+          "ttft_s": 0.203,
+          "prompt_tokens": 196,
+          "completion_tokens": 1024,
+          "reasoning_tokens": null,
+          "finish_reason": "length",
+          "prefill_tok_s": 1614.4975288303128,
+          "decode_tok_s": 53.45603173459388,
+          "server_decode_tok_s": 53.45603173459388,
+          "client_decode_tok_s": 53.67
+        },
+        {
+          "run": 3,
+          "nonce": "d6c98d49f13b",
+          "ok": true,
+          "error": "",
+          "wall_s": 19.266,
+          "ttft_s": 0.219,
+          "prompt_tokens": 196,
+          "completion_tokens": 1024,
+          "reasoning_tokens": null,
+          "finish_reason": "length",
+          "prefill_tok_s": 1624.0626424162074,
+          "decode_tok_s": 53.51663399518884,
+          "server_decode_tok_s": 53.51663399518884,
+          "client_decode_tok_s": 53.71
+        }
+      ]
+    }
+  },
+  "raw_timings": [
+    {
+      "request": "identity",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "stop",
+      "wall_s": 2.328,
+      "ttft_s": 0.515,
+      "prompt_tokens": 167,
+      "completion_tokens": 101,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 366.3188465562738,
+      "server_decode_tok_s": 53.34935236553696,
+      "client_prefill_tok_s": 324.27,
+      "client_decode_tok_s": 55.16,
+      "prefill_tok_s": 366.3188465562738,
+      "decode_tok_s": 53.34935236553696,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 167,
+        "prompt_ms": 455.887,
+        "prompt_per_token_ms": 2.729862275449102,
+        "prompt_per_second": 366.3188465562738,
+        "predicted_n": 101,
+        "predicted_ms": 1874.437,
+        "predicted_per_token_ms": 18.74437,
+        "predicted_per_second": 53.34935236553696
+      },
+      "usage": {
+        "completion_tokens": 101,
+        "prompt_tokens": 167,
+        "total_tokens": 268,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 35,
+      "reasoning_chars": 379,
+      "content_preview": "I am Muse Spark, developed by Meta.",
+      "reasoning_preview": "We need answer in one short sentence: which model are you and who developed you?\n\nWe are Muse Spark, friendly AI Assistant. Developed by Meta? The system says You are Muse Spark, a friendly AI Assistant. Likely Meta AI? Probably answer: I am Muse Spark, developed by Meta.\n\nOne short sentence.\n\nProbably: I am Muse Spark, developed by Meta.\n\nThat's one sentence.\n\nEnsure short.\n\n",
+      "content_sha256": "c7417029a3591338b38214568e9d8e78f793b44ac0e22f54e57784dc1ed0eabb"
+    },
+    {
+      "request": "reasoning_17x23",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "stop",
+      "wall_s": 0.797,
+      "ttft_s": 0.203,
+      "prompt_tokens": 170,
+      "completion_tokens": 36,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 1518.616451082684,
+      "server_decode_tok_s": 52.9568054034098,
+      "client_prefill_tok_s": 837.44,
+      "client_decode_tok_s": 58.92,
+      "prefill_tok_s": 1518.616451082684,
+      "decode_tok_s": 52.9568054034098,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 170,
+        "prompt_ms": 111.944,
+        "prompt_per_token_ms": 0.6584941176470588,
+        "prompt_per_second": 1518.616451082684,
+        "predicted_n": 36,
+        "predicted_ms": 660.916,
+        "predicted_per_token_ms": 18.883314285714288,
+        "predicted_per_second": 52.9568054034098
+      },
+      "usage": {
+        "completion_tokens": 36,
+        "prompt_tokens": 170,
+        "total_tokens": 206,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 3,
+      "reasoning_chars": 103,
+      "content_preview": "391",
+      "reasoning_preview": "Compute 17*23. Think briefly, then reply with only final number.\n\nWe need output only final number. 391",
+      "content_sha256": "a934c244755c66aebb0d6f9f5687038ffae8f00b00b28b4e17521016393f38b9"
+    },
+    {
+      "request": "strict_json",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "stop",
+      "wall_s": 4.265,
+      "ttft_s": 0.203,
+      "prompt_tokens": 217,
+      "completion_tokens": 221,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 1729.52465967418,
+      "server_decode_tok_s": 53.351880387024245,
+      "client_prefill_tok_s": 1068.97,
+      "client_decode_tok_s": 54.16,
+      "prefill_tok_s": 1729.52465967418,
+      "decode_tok_s": 53.351880387024245,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 217,
+        "prompt_ms": 125.468,
+        "prompt_per_token_ms": 0.5781935483870968,
+        "prompt_per_second": 1729.52465967418,
+        "predicted_n": 221,
+        "predicted_ms": 4123.566,
+        "predicted_per_token_ms": 18.743481818181817,
+        "predicted_per_second": 53.351880387024245
+      },
+      "usage": {
+        "completion_tokens": 221,
+        "prompt_tokens": 217,
+        "total_tokens": 438,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 284,
+      "reasoning_chars": 449,
+      "content_preview": "[{\"city\": \"Tokyo\", \"country\": \"Japan\", \"population_millions\": 14.0, \"timezone\": \"Asia/Tokyo\"}, {\"city\": \"Lima\", \"country\": \"Peru\", \"population_millions\": 10.0, \"timezone\": \"America/Lima\"}, {\"city\": \"Cairo\", \"country\": \"Egypt\", \"population_millions\": 10.0, \"timezone\": \"Africa/Cairo\"}]",
+      "reasoning_preview": "ties Tokyo, Lima and Cairo. Each object exactly keys: \"city\", \"country\", \"population_millions\" (number), \"timezone\" (string). No markdown fences, no commentary.\n\nNeed provide data plausible. Tokyo Japan, population_millions maybe 37.4? Metropolitan? City proper 14? Use 13.9? Need choose. Lima Peru 10.0 ? Cairo Egypt 21.3? Timezones: Asia/Tokyo, America/Lima, Africa/Cairo\n\nEnsure JSON array only.\n\n",
+      "content_sha256": "be86685386c967dc31438561bd52e7e141506b1b6f4129eca499210319812ea4"
+    },
+    {
+      "request": "is_prime",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "stop",
+      "wall_s": 3.86,
+      "ttft_s": 0.219,
+      "prompt_tokens": 188,
+      "completion_tokens": 199,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 1574.7240044896387,
+      "server_decode_tok_s": 53.41574825751355,
+      "client_prefill_tok_s": 858.45,
+      "client_decode_tok_s": 54.38,
+      "prefill_tok_s": 1574.7240044896387,
+      "decode_tok_s": 53.41574825751355,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 188,
+        "prompt_ms": 119.386,
+        "prompt_per_token_ms": 0.635031914893617,
+        "prompt_per_second": 1574.7240044896387,
+        "predicted_n": 199,
+        "predicted_ms": 3706.772,
+        "predicted_per_token_ms": 18.721070707070705,
+        "predicted_per_second": 53.41574825751355
+      },
+      "usage": {
+        "completion_tokens": 199,
+        "prompt_tokens": 188,
+        "total_tokens": 387,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 356,
+      "reasoning_chars": 355,
+      "content_preview": "def is_prime(n):\n    if isinstance(n, bool) or not isinstance(n, int):\n        return False\n    if n < 2:\n        return False\n    if n == 2 or n == 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True",
+      "reasoning_preview": "Write Python function named is_prime(n) returns True if n is prime integer and False otherwise. Output ONLY Python code, with no markdown fences and no explanation.\n\nNeed handle non-int? Probably check isinstance bool? Python bool is subclass int. Probably treat non-int as False. Safe.\n\nImplement efficient trial division up to sqrt.\n\nOutput only code.\n\n",
+      "content_sha256": "2d546317064f5ec8ea0cbf3f23e996becb10f644688e71b79d841319d33cc129"
+    },
+    {
+      "request": "decode_1",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "stop",
+      "wall_s": 15.188,
+      "ttft_s": 0.203,
+      "prompt_tokens": 195,
+      "completion_tokens": 805,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 1606.4852574083686,
+      "server_decode_tok_s": 53.40074047698418,
+      "client_prefill_tok_s": 960.59,
+      "client_decode_tok_s": 53.65,
+      "prefill_tok_s": 1606.4852574083686,
+      "decode_tok_s": 53.40074047698418,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 195,
+        "prompt_ms": 121.383,
+        "prompt_per_token_ms": 0.622476923076923,
+        "prompt_per_second": 1606.4852574083686,
+        "predicted_n": 805,
+        "predicted_ms": 15055.971,
+        "predicted_per_token_ms": 18.726332089552237,
+        "predicted_per_second": 53.40074047698418
+      },
+      "usage": {
+        "completion_tokens": 805,
+        "prompt_tokens": 195,
+        "total_tokens": 1000,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 3471,
+      "reasoning_chars": 261,
+      "content_preview": "NVMe SSDs deliver much higher throughput and lower latency than spinning hard drives because they eliminate almost all of the mechanical and protocol overhead that dominates traditional storage, replacing it with direct, parallel access to flash memory over a high-speed serial interconnect.\n\nA conventional hard drive (HDD) stores data on rotating magnetic platters. To read or write a sector, the d",
+      "reasoning_preview": "Benchmark nonce ccdaa00f1c21. Write clear technical explanation why NVMe SSDs deliver much higher throughput and lower latency than spinning hard drives. Keep writing until you reach requested length.\n\nNo requested length given? Probably just write explanation.",
+      "content_sha256": "9985f684a78a2a303f13957cab86ebcab25fb26cbc68ad9d5bda7101407a56c3",
+      "nonce": "ccdaa00f1c21"
+    },
+    {
+      "request": "decode_2",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "length",
+      "wall_s": 19.265,
+      "ttft_s": 0.203,
+      "prompt_tokens": 196,
+      "completion_tokens": 1024,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 1614.4975288303128,
+      "server_decode_tok_s": 53.45603173459388,
+      "client_prefill_tok_s": 965.52,
+      "client_decode_tok_s": 53.67,
+      "prefill_tok_s": 1614.4975288303128,
+      "decode_tok_s": 53.45603173459388,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 196,
+        "prompt_ms": 121.4,
+        "prompt_per_token_ms": 0.6193877551020408,
+        "prompt_per_second": 1614.4975288303128,
+        "predicted_n": 1024,
+        "predicted_ms": 19137.223,
+        "predicted_per_token_ms": 18.706962854349953,
+        "predicted_per_second": 53.45603173459388
+      },
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 196,
+        "total_tokens": 1220,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 3909,
+      "reasoning_chars": 649,
+      "content_preview": "Benchmark nonce 5434ab0f8ca4\n\nNVMe SSDs deliver much higher throughput and lower latency than spinning hard drives not because of a single breakthrough, but because they remove almost every mechanical, protocol, and architectural bottleneck that limits a hard drive. The difference is structural: an HDD stores data magnetically on rotating platters accessed by a physical arm, while an NVMe SSD stor",
+      "reasoning_preview": "ation. Must include nonce? Benchmark nonce ... Likely need embed? Probably just write explanation. Keep writing until reach requested length - vague. Provide moderately long technical explanation.\n\nProbably test for length? Unclear. Provide thorough ~600-800 words.\n\nEnsure include nonce somewhere? Safer include at start? Might be tracking. Include: Benchmark nonce 5434ab0f8ca4.\n\nWrite explanation.",
+      "content_sha256": "1ec46f25ddbac3d71e3d7da3709d96d42493f0a5f55525a40f5c126d7708e45f",
+      "nonce": "5434ab0f8ca4"
+    },
+    {
+      "request": "decode_3",
+      "ok": true,
+      "http_status": 200,
+      "error": "",
+      "finish_reason": "length",
+      "wall_s": 19.266,
+      "ttft_s": 0.219,
+      "prompt_tokens": 196,
+      "completion_tokens": 1024,
+      "reasoning_tokens": null,
+      "server_prefill_tok_s": 1624.0626424162074,
+      "server_decode_tok_s": 53.51663399518884,
+      "client_prefill_tok_s": 894.98,
+      "client_decode_tok_s": 53.71,
+      "prefill_tok_s": 1624.0626424162074,
+      "decode_tok_s": 53.51663399518884,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 196,
+        "prompt_ms": 120.685,
+        "prompt_per_token_ms": 0.6157397959183674,
+        "prompt_per_second": 1624.0626424162074,
+        "predicted_n": 1024,
+        "predicted_ms": 19115.552,
+        "predicted_per_token_ms": 18.68577908113392,
+        "predicted_per_second": 53.51663399518884
+      },
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 196,
+        "total_tokens": 1220,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 4168,
+      "reasoning_chars": 347,
+      "content_preview": "NVMe SSDs deliver much higher throughput and lower latency than spinning hard disk drives (HDDs) because they eliminate almost all of the mechanical movement, protocol overhead, and serial bottlenecks that define a traditional hard drive. The difference is not just faster electronics — it is a fundamentally different architecture for storing and accessing data.\n\n### 1. Mechanical vs. Electronic Ac",
+      "reasoning_preview": "Benchmark nonce d6c98d49f13b. Write clear technical explanation why NVMe SSDs deliver much higher throughput and lower latency than spinning hard drives. Keep writing until you reach requested length.\n\nNo length specified? Probably just write explanation. Keep writing? Might be test? Probably produce thorough explanation.\n\nNo disallowed content.",
+      "content_sha256": "f71eaa08ea29b609164c863f09d13535fc6ec4127d22979d6191f75ff33bb056",
+      "nonce": "d6c98d49f13b"
+    }
+  ],
+  "system": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.11"
+  },
+  "notes": [
+    "Muse's chat template accepts reasoning_effort low/medium/high/xhigh only (no off).",
+    "max_tokens defaults to 1024 so mandatory reasoning tokens do not truncate probes.",
+    "Passing this gate does not replace the calibrated long-context sweep in scripts/run_context_sweep.py."
+  ]
+}

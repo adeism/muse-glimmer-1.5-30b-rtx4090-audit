@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "suite": "muse-glimmer-15-cross-engine-context-sweep",
+  "engine": "llamacpp-q5-q4_0",
+  "base_url": "http://127.0.0.1:18097",
+  "model": "muse-glimmer-1.5-30b-ud-q5_k_xl",
+  "timestamp": "2026-12-20T00:43:40+07:00",
+  "dry_run": false,
+  "protocol": {
+    "tiers": [
+      131072
+    ],
+    "full_ladder": false,
+    "fill_ratio": 0.92,
+    "fill_band": [
+      0.9,
+      0.95
+    ],
+    "reserve_tokens": 2048,
+    "max_tokens": 1024,
+    "decode_tokens": 256,
+    "warm_append_tokens": 1000,
+    "reasoning_effort": "low",
+    "needle_depths": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "expected_facts": {
+      "service_codename": "CEDAR-HARBOR",
+      "incident_id": "INC-40917",
+      "bound_port": 18427,
+      "failover_region": "eu-north-2",
+      "checksum": "a91f4c",
+      "recovery_token": "RT-58231"
+    },
+    "skip_warm": false,
+    "skip_decode_probe": false,
+    "plan": [
+      {
+        "tier": 131072,
+        "tier_label": "128K",
+        "target_prompt_tokens": 120586,
+        "requested_fill_tokens": 120586,
+        "fill_ratio_requested": 0.92,
+        "target_fill_pct": 92.0,
+        "band_90_95_tokens": [
+          117965,
+          124518
+        ],
+        "in_90_95_band": true,
+        "capped_by_reserve_tokens": false,
+        "reserve_tokens": 2048,
+        "max_tokens": 1024,
+        "prompt_plus_max_tokens_fits": true
+      }
+    ],
+    "calibration": {
+      "primary": "/tokenize binary search to +/-1% of target",
+      "fallback": "max_tokens=1 sample chunk usage measurement + up to 2 corrective passes",
+      "acceptance": "actual prompt_tokens inside 90-95% of tier where reachable; capped small tiers within +/-2% of reserve-capped target"
+    },
+    "sampling": {
+      "cold_prefill_needle": {
+        "temperature": 0.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "seed": 42,
+        "cache_prompt": false
+      },
+      "filled_context_decode": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "seed": 42,
+        "cache_prompt": true,
+        "max_tokens": 256
+      },
+      "warm_prefix_append": {
+        "temperature": 0.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "seed": 42,
+        "cache_prompt": true,
+        "max_tokens": 1024
+      }
+    }
+  },
+  "system": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.11",
+    "gpu_start": {
+      "available": true,
+      "memory_used_mib": 23679.0,
+      "memory_free_mib": 460.0,
+      "power_w": 47.5,
+      "temp_c": 45.0,
+      "time": "2026-12-20T00:43:40+07:00"
+    }
+  },
+  "runs": [
+    {
+      "tier": 131072,
+      "tier_label": "128K",
+      "target_prompt_tokens": 120586,
+      "target_fill_pct": 92.0,
+      "band_90_95_tokens": [
+        117965,
+        124518
+      ],
+      "in_90_95_band": true,
+      "capped_by_reserve_tokens": false,
+      "status": "OK",
+      "error": "",
+      "calibration": {
+        "method": "tokenize_endpoint",
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "calls": 7,
+            "tokenize_tokens": 119396,
+            "target_tokens": 120586,
+            "blocks": 3655,
+            "error": "",
+            "calibration_method": "tokenize_endpoint",
+            "http_status": 200,
+            "actual_prompt_tokens": 119548,
+            "completion_tokens": 141,
+            "finish_reason": "stop",
+            "wall_s": 49.047,
+            "ttft_s": 44.985,
+            "acceptance": {
+              "accepted": true,
+              "reason": ""
+            }
+          }
+        ],
+        "target_prompt_tokens": 120586,
+        "band_90_95_tokens": [
+          117965,
+          124518
+        ],
+        "tokenize_probe_ok": true,
+        "tokenize_probe_tokens": 3,
+        "accepted_attempt": 1,
+        "actual_prompt_tokens": 119548,
+        "actual_fill_pct": 91.21,
+        "in_90_95_band_actual": true,
+        "tokenize_tokens": 119396,
+        "target_hit": true
+      },
+      "cold_prefill": {
+        "ok": true,
+        "http_status": 200,
+        "error": "",
+        "finish_reason": "stop",
+        "wall_s": 49.047,
+        "ttft_s": 44.985,
+        "prompt_tokens": 119548,
+        "completion_tokens": 141,
+        "reasoning_tokens": null,
+        "prefill_tok_s": 2683.7376,
+        "server_prefill_tok_s": 2683.7376,
+        "client_prefill_tok_s": 2657.5081,
+        "decode_tok_s": 33.7778,
+        "server_decode_tok_s": 33.7778,
+        "client_decode_tok_s": 34.4658,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 119548,
+          "prompt_ms": 44545.338,
+          "prompt_per_token_ms": 0.37261466523906717,
+          "prompt_per_second": 2683.73763377887,
+          "predicted_n": 141,
+          "predicted_ms": 4144.736,
+          "predicted_per_token_ms": 29.60525714285714,
+          "predicted_per_second": 33.77778464056577
+        },
+        "usage": {
+          "completion_tokens": 141,
+          "prompt_tokens": 119548,
+          "total_tokens": 119689,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "content_preview": "{\"service_codename\": \"CEDAR-HARBOR\", \"incident_id\": \"INC-40917\", \"bound_port\": 18427, \"failover_region\": \"eu-north-2\", \"checksum\": \"a91f4c\", \"recovery_token\": \"RT-58231\"}",
+        "reasoning_chars": 249,
+        "prompt_chars": 486229,
+        "final_blocks": 3655,
+        "needle_positions_blocks": {
+          "depth_10_block": 365,
+          "depth_50_block": 1827,
+          "depth_90_block": 3289
+        },
+        "server_prompt_ms": 44545.338
+      },
+      "effective_context": {
+        "depth_10": true,
+        "depth_50": true,
+        "depth_90": true,
+        "all_3_pass": true,
+        "scoring_source": "content",
+        "answer_json": {
+          "service_codename": "CEDAR-HARBOR",
+          "incident_id": "INC-40917",
+          "bound_port": 18427,
+          "failover_region": "eu-north-2",
+          "checksum": "a91f4c",
+          "recovery_token": "RT-58231"
+        },
+        "parse_error": "",
+        "content_preview": "{\"service_codename\": \"CEDAR-HARBOR\", \"incident_id\": \"INC-40917\", \"bound_port\": 18427, \"failover_region\": \"eu-north-2\", \"checksum\": \"a91f4c\", \"recovery_token\": \"RT-58231\"}",
+        "reasoning_chars": 249,
+        "finish_reason": "stop"
+      },
+      "filled_context_decode": {
+        "ok": true,
+        "http_status": 200,
+        "error": "",
+        "finish_reason": "stop",
+        "wall_s": 5.156,
+        "ttft_s": 0.578,
+        "prompt_tokens": 119578,
+        "completion_tokens": 159,
+        "reasoning_tokens": null,
+        "prefill_tok_s": 352.6898,
+        "server_prefill_tok_s": 352.6898,
+        "client_prefill_tok_s": 206882.3529,
+        "decode_tok_s": 33.8433,
+        "server_decode_tok_s": 33.8433,
+        "client_decode_tok_s": 34.5129,
+        "timings": {
+          "cache_n": 119544,
+          "prompt_n": 34,
+          "prompt_ms": 96.402,
+          "prompt_per_token_ms": 2.8353529411764704,
+          "prompt_per_second": 352.68977822036885,
+          "predicted_n": 159,
+          "predicted_ms": 4668.582,
+          "predicted_per_token_ms": 29.547987341772153,
+          "predicted_per_second": 33.84325261931781
+        },
+        "usage": {
+          "completion_tokens": 159,
+          "prompt_tokens": 119578,
+          "total_tokens": 119737,
+          "prompt_tokens_details": {
+            "cached_tokens": 119544
+          }
+        },
+        "content_preview": "{\"service_codename\": \"CEDAR-HARBOR\", \"incident_id\": \"INC-40917\", \"bound_port\": 18427, \"failover_region\": \"eu-north-2\", \"checksum\": \"a91f4c\", \"recovery_token\": \"RT-58231\"}",
+        "reasoning_chars": 339,
+        "decode_tokens_target": 256,
+        "prefix_chars_reused": 486229,
+        "suffix_chars": 189
+      },
+      "warm_prefix_append": {
+        "ok": true,
+        "http_status": 200,
+        "error": "",
+        "finish_reason": "stop",
+        "wall_s": 9.031,
+        "ttft_s": 1.016,
+        "prompt_tokens": 120459,
+        "completion_tokens": 275,
+        "reasoning_tokens": null,
+        "prefill_tok_s": 1812.3018,
+        "server_prefill_tok_s": 1812.3018,
+        "client_prefill_tok_s": 118562.0079,
+        "decode_tok_s": 33.7775,
+        "server_decode_tok_s": 33.7775,
+        "client_decode_tok_s": 34.1859,
+        "timings": {
+          "cache_n": 119545,
+          "prompt_n": 914,
+          "prompt_ms": 504.331,
+          "prompt_per_token_ms": 0.5517844638949672,
+          "prompt_per_second": 1812.3018414493656,
+          "predicted_n": 275,
+          "predicted_ms": 8111.908,
+          "predicted_per_token_ms": 29.605503649635036,
+          "predicted_per_second": 33.77750339377616
+        },
+        "usage": {
+          "completion_tokens": 275,
+          "prompt_tokens": 120459,
+          "total_tokens": 120734,
+          "prompt_tokens_details": {
+            "cached_tokens": 119545
+          }
+        },
+        "content_preview": "{\"service_codename\": \"CEDAR-HARBOR\", \"incident_id\": \"INC-40917\", \"bound_port\": 18427, \"failover_region\": \"eu-north-2\", \"checksum\": \"a91f4c\", \"recovery_token\": \"RT-58231\"}",
+        "reasoning_chars": 997,
+        "append_tokens_target": 1000,
+        "append_calibration_method": "tokenize_endpoint",
+        "append_blocks": 26,
+        "append_chars": 3606,
+        "delta_prompt_tokens_vs_cold": 911,
+        "warm_ack_present": false
+      },
+      "vram": {
+        "samples": [
+          {
+            "available": true,
+            "memory_used_mib": 23679.0,
+            "memory_free_mib": 460.0,
+            "power_w": 47.5,
+            "temp_c": 45.0,
+            "time": "2026-12-20T00:43:40+07:00",
+            "phase": "before_cold"
+          },
+          {
+            "available": true,
+            "memory_used_mib": 23699.0,
+            "memory_free_mib": 440.0,
+            "power_w": 386.57,
+            "temp_c": 68.0,
+            "time": "2026-12-20T00:44:31+07:00",
+            "phase": "after_cold"
+          },
+          {
+            "available": true,
+            "memory_used_mib": 23699.0,
+            "memory_free_mib": 440.0,
+            "power_w": 387.15,
+            "temp_c": 68.0,
+            "time": "2026-12-20T00:44:36+07:00",
+            "phase": "after_filled_decode"
+          },
+          {
+            "available": true,
+            "memory_used_mib": 23699.0,
+            "memory_free_mib": 440.0,
+            "power_w": 387.46,
+            "temp_c": 68.0,
+            "time": "2026-12-20T00:44:45+07:00",
+            "phase": "after_warm_append"
+          },
+          {
+            "available": true,
+            "memory_used_mib": 23699.0,
+            "memory_free_mib": 440.0,
+            "power_w": 387.46,
+            "temp_c": 68.0,
+            "time": "2026-12-20T00:44:45+07:00",
+            "phase": "after_tier"
+          }
+        ],
+        "peak_used_mib": 23699.0,
+        "min_free_mib": 440.0,
+        "peak_power_w": 387.46,
+        "peak_temp_c": 68.0
+      },
+      "duration_s": 65.47
+    }
+  ],
+  "summary": {
+    "tiers_run": 1,
+    "tiers_ok": 1,
+    "all_3_pass_tiers": 1,
+    "vram_peak_used_mib": 23699.0,
+    "vram_min_free_mib": 440.0
+  },
+  "duration_s": 65.53
+}

@@ -45,7 +45,7 @@ Full report: **[docs/full-audit.md](docs/full-audit.md)**. Use-case playbook:
 | **[`llama.cpp` b13510](docs/full-audit.md)** (`UD-Q5_K_XL`) | Same binary; GPU mmproj at 32K, CPU mmproj required for 131K/DFlash | **41.02** (128 tok ×3) | Optional DFlash-2 CPUproj: 79.83 / 82.39 (experimental) | 32K configured: 22,719 actual, prefill 3,189.2 tok/s; Q5 131K CPUproj: 90,368 actual (~69% fill), prefill 2,821 tok/s; real 67,429 QA 5/5 31.99 s (2,941 tok/s prefill, filled decode 36.64); Q5 131K **GPU mmproj prefill collapsed to 249.9 tok/s** | 23,248 / 891 baseline; 23,602 / 537 Q5-DFlash subset | **2/2** |
 | **[`Basalt-RTX40` CUDA 12.9](docs/engines/basalt-rtx40.md)** (Ada fork `143e1d220`, NVFP4 + DFlash 2) | Self-built Ada port, CUDA 12.9.86, cuBLAS 12.9.1; no official fork release with Muse at test time | **152.23** (128 tok ×3; suite decode cell, not filled context) | Native `--spec 16`: engine conv/struct/prose **146.01 / 547.09 / 107.98**; `pp16384` prefill **3,057.28**; spec0 49.87 / 49.00 / 49.87 | 32K suite: 564 / 1,633 / 5,885 actual; configured 262K real QA 67,429 actual: 5/5 in 28.12 s (prefill 2,610.0, filled decode 191.1) | 32K load 18,923 / 5,216; suite peak 19,143 / 4,996; after 67k request 19,535 / 4,604 | **1/2** (only `get_weather`) |
 | **[`Basalt-RTX40` CUDA 13 rebuild](docs/engines/basalt-cuda13.md)** (same source `143e1d220`, CUDA 13.0.88, cuBLAS 13.0.2, `sm_89`) | Self-built with portable CUDA 13 toolkit; `basalt doctor` no problems; `sm_89` 315/315 targets | **143.80** (128 tok ×3; SD 4.52; suite at configured 262,144, not filled context) | Native `--spec 16`: engine conv/struct/prose **145.60 / 546.66 / 108.02**; `pp16384` **3,054.46**; spec0 49.69 / 48.81 / 49.74 | Configured 262,144 sweep passed actual **65,542 / 131,048 / 196,611 / 259,995** tokens: prefill 2,614.7 / 2,197.9 / 1,883.4 / 1,657.0; **filled-context decode 176.5 / 162.3 / 145.8 / 121.2**; walls 25.58 / 60.21 / 105.05 / 157.66 s; real 67,429 QA 5/5 in 27.04 s (2,596.2 prefill, 209.8 decode) | Suite peak 19,483 / 4,656; sweep peak **21,265 / 2,874** at 259,995 tokens; after 67k 19,941 / 4,198 | **1/2** (only `get_weather`) |
-| **[`Strata`](docs/engines/strata-bringup.md)** | `TBD (Pending Bring-Up)` — no Muse Glimmer 1.5 bring-up in this repo; see [strata bring-up playbook](docs/engines/strata-bringup.md) | `TBD (Pending Run)` | `TBD (Pending Run)` | `TBD (Pending Run)` | `TBD (Pending Run)` | `TBD (Pending Run)` |
+| **[`Strata`](docs/engines/strata-bringup.md)** | `TBD (Pending Bring-Up)` — **blocked on read-only probe:** `strata scan` reports `Strata does not know this model, or its files are a different build than any Strata publishes.` Engine 0.1.83 lacks Muse architecture support; see [strata bring-up playbook](docs/engines/strata-bringup.md) and `results/muse-glimmer-2026-12/strata/strata-bringup-probe-20261220.txt` | `TBD (Pending Run)` | `TBD (Pending Run)` | `TBD (Pending Run)` | `TBD (Pending Run)` | `TBD (Pending Run)` |
 
 **Build Tax vs Gain in one line:** `llama.cpp` has **zero build tax** and is
 the default (full 2/2 tool calling, GPU vision/video, 262K-tested Q4);
@@ -55,7 +55,45 @@ decode/structured-output throughput (**152.23 / 143.80 tok/s** short-prompt
 decode and **546.66–547.09 tok/s** structured fixture; **~2.85×** Q4
 baseline and **~1.48×** Q4-DFlash in the CUDA 12.9 run), not for multi-tool
 flows or long-prompt prefill where it is slightly slower than llama.cpp;
-`Strata` is **pending bring-up** with no numbers yet.
+`Strata` is **blocked pending bring-up** (model unknown to `strata scan`;
+engine 0.1.83 lacks architecture support) with no numbers yet.
+
+### Live validation (2026-12-20, new harnesses)
+
+- **`llama.cpp` Q4 262K calibrated full ladder (`scripts/run_context_sweep.py`):**
+  **7/7 tiers OK, 3-depth needle all pass** at actual prompts
+  **2,032 / 14,530 / 30,084 / 60,000 / 119,548 / 182,264 / 242,964** tokens
+  (4K/16K/32K/64K/128K/192K/256K; fills 49.61% / 88.68% for reserve-clamped
+  4K/16K, 91.21–92.70% for 32K+); prefill **3,274.4 / 3,552.1 / 3,452.6 /
+  3,242.6 / 2,861.1 / 2,557.5 / 2,322.1 tok/s**; filled-context decode
+  **52.3 / 51.0 / 49.3 / 46.6 / 42.0 / 37.9 / 34.6 tok/s**; warm-prefix
+  append (+864…+911 tokens) **0.41–1.38 s TTFT**; VRAM peak **20,116 /
+  4,023 MiB**. Real 67,429-token long QA **5/5 in 27.91 s**. Raw:
+  `results/muse-glimmer-2026-12/llamacpp/context-sweep/context-sweep-20261220-002719.json`
+  and `results/muse-glimmer-2026-12/llamacpp/real-long-q4-262k-20261220-002719.json`.
+- **`llama.cpp` Q4 + DFlash-2 sweet spot:** 64K / 96K / 128K all load with GPU
+  mmproj and pass the 3-depth needle; filled-context decode **98.39 / 98.98 /
+  96.34 tok/s**; peak VRAM **20,831 / 21,051 / 21,273 MiB** (free **3,308 /
+  3,088 / 2,866 MiB**). 128K is the highest tested DFlash context; see
+  `results/muse-glimmer-2026-12/llamacpp/q4-dflash-sweet-spot/`.
+- **`llama.cpp` Q5 KV cliff:** at 48K/64K, `q4_0` vs `q8_0` is stable
+  (prefill **3,057.1 / 2,966.3** vs **3,055.6 / 2,951.6 tok/s**) and saves
+  **180 / 232 MiB** peak VRAM; at 128K, `q8_0` collapses to **262.8 tok/s**
+  (TTFT 455.38 s) while `q4_0` stays **2,683.7 tok/s** (TTFT 44.99 s) with
+  all-3 needle pass, but leaves only **440 MiB free**. Treat `q4_0` 128K as
+  experimental/tight; raw: `results/muse-glimmer-2026-12/llamacpp/q5-cliff/`.
+- **`Basalt-RTX40` CUDA 13 live eval + calibrated full ladder:** eval all
+  checks passed (short-prompt decode **100.8 / 110.5 / 107.8 tok/s**); sweep
+  **7/7 tiers OK, 3-depth needle all pass** at the same actual prompts
+  (2,032→242,964 tokens), prefill **3,164.6 / 3,070.3 / 2,931.2 / 2,660.6 /
+  2,257.0 / 1,941.4 / 1,716.8 tok/s**, filled-context decode **183.3 / 204.5 /
+  151.9 / 220.8 / 123.3 / 126.5 / 114.4 tok/s**, VRAM peak **20,835 / 3,304
+  MiB**. Warm-prefix TTFT tracked full prefill (no prefix-cache reuse observed
+  on this Basalt config). Raw:
+  `results/muse-glimmer-2026-12/basalt-cuda13/context-sweep/`.
+- **`Strata`:** still blocked; read-only probe saved at
+  `results/muse-glimmer-2026-12/strata/strata-bringup-probe-20261220.txt`.
+  Full tables and caveats: [docs/engines/comparison-matrix.md](docs/engines/comparison-matrix.md).
 
 Deep dives: **[docs/engines/comparison-matrix.md](docs/engines/comparison-matrix.md)**
 (controlled vs engine-native tables, context curve matrix, VRAM cliff
@@ -98,10 +136,12 @@ Never confuse **allocated context** with **actual prompt tokens**, or
   / 145.8 / 121.2 tok/s at 65,542 / 131,048 / 196,611 / 259,995 tokens).
 - For calibrated **90–95% fill**, **filled-context decode**, **warm prefix +
   ~1K append**, and **3-depth multi-needle** (10% / 50% / 90%), use
-  **[scripts/run_context_sweep.py](scripts/run_context_sweep.py)**. Pending
-  rows across `llama.cpp`, `Basalt-RTX40` (CUDA 13), and `Strata`, plus the
-  exact fill-in commands, are in
-  [docs/engines/comparison-matrix.md §3](docs/engines/comparison-matrix.md#3-cross-engine-context-curve-comparison-4k---256k).
+  **[scripts/run_context_sweep.py](scripts/run_context_sweep.py)**. Live
+  2026-12-20 sweeps filled the `llama.cpp` Q4 and `Basalt-RTX40` CUDA 13 rows
+  in [docs/engines/comparison-matrix.md §3](docs/engines/comparison-matrix.md#3-cross-engine-context-curve-comparison-4k---256k);
+  `Strata` rows remain `TBD (Calibrated Sweep Pending)` because Strata is
+  blocked on model/architecture support. The exact fill-in commands are in
+  that section.
 
 ## 30-Second Copy-Paste Quickstart
 
@@ -237,7 +277,10 @@ in [docs/presets.md](docs/presets.md) and
 > `--no-mmproj-offload` for Q5 long-context (2,821 tok/s prefill, but CPU
 > vision takes ~19.6 s/image) or Q5 + DFlash (649 MiB free probe / 537 MiB
 > subset; CPU vision 20.24 s), or stay on Q4. Q4-DFlash is also not tested
-> above 32K.
+> above 32K. New 2026-12-20 data: `q4_0` KV at 128K avoids the q8_0 prefill
+> collapse (2,683.7 vs 262.8 tok/s, 3-depth needle pass) but leaves only
+> **440 MiB free**; treat it as experimental/tight and prefer Q4 or Q5
+> CPU-mmproj for production.
 
 > [!TIP]
 > **Model self-identity:** both quants reply

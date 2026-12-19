@@ -100,3 +100,4 @@ do {
 } while ((Get-Date) -lt $deadline -and ($alive -or $busy -or $vram -gt $IdleMaxMiB))
 if (-not $alive) { Remove-Item $pidPath -ErrorAction SilentlyContinue }
 Write-Host ("stopped={0} port_busy={1} vram_used_mib={2}" -f (-not $alive), [bool]$busy, $vram) -ForegroundColor Green
+exit 0
