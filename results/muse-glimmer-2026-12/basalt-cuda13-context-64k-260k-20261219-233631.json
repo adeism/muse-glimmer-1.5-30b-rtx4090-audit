@@ -1,0 +1,674 @@
+{
+  "schema_version": 1,
+  "suite": "muse-glimmer-15-long-context-sweep",
+  "created_at": "2026-12-19T23:36:31+07:00",
+  "metadata": {
+    "url": "http://127.0.0.1:18098",
+    "model": "Muse Glimmer 1.5 30B NVFP4",
+    "engine_label": "Basalt-RTX40-0.10.0-source-143e1d2-CUDA13.0.88-cuBLAS13.0.2-ctx262144",
+    "targets": [
+      65536,
+      131072,
+      196608,
+      260000
+    ],
+    "max_context": 262144,
+    "max_tokens": 512,
+    "effort": "low",
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 0.95,
+      "top_k": 64,
+      "seed": 42
+    },
+    "protocol": {
+      "prompt": "make_prompt(target_gen, seed=10+idx) with nonce prefix; needle=48217 near middle",
+      "calibration": "server /apply-template + /tokenize; one-step scale correction to target +/-1%",
+      "cache": "unique nonce prefix per request; record reused tokens",
+      "needle_expected": "48217"
+    },
+    "system": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.15",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 19947.0,
+        "memory_free_mib": 4192.0,
+        "util_pct": 0.0,
+        "power_w": 33.26,
+        "temp_c": 49.0,
+        "driver": "616.92"
+      },
+      "ram": {
+        "total_gib": 127.7,
+        "avail_gib": 83.25,
+        "used_gib": 44.44,
+        "percent": 34.8
+      }
+    },
+    "config": {
+      "label": "basalt-cuda13-muse-262k",
+      "engine": "Basalt-RTX40 source commit 143e1d22007b6f51ffa5b70cf42ecd37fa016f8a (PR #65 merged; upstream 0.10.0 + follow-up fixes)",
+      "reported_version": "Basalt-RTX40-v0.3.14 (version-rtx40.txt not bumped in source)",
+      "binary": "D:\\basalt-rtx40\\src\\basalt-rtx40-main\\bin\\basalt.exe",
+      "build": "self-built from source main 143e1d2; MSVC 19.44.35216, CUDA toolkit 13.0.88 (nvcc 13.0, redist archives extracted to D:\\cuda13\\toolkit), sm_89, Release; cuBLAS 13.0.2 loaded from D:\\cuda13\\toolkit\\bin\\x64\\cublas64_13.dll",
+      "model": "D:\\basalt-rtx40\\models\\muse-glimmer-1.5\\Muse-Glimmer-1.5-30B-NVFP4.basalt",
+      "model_sha256": "81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e",
+      "model_bytes": 19307681408,
+      "hf_source": "https://huggingface.co/FahadAlAlawi/Muse-Glimmer-1.5-Basalt-RTX40",
+      "port": 18098,
+      "host": "127.0.0.1",
+      "context": 262144,
+      "canonical_context_tier": 262144,
+      "flags": [
+        "--max-context",
+        "262144",
+        "--kv",
+        "int8",
+        "--vision",
+        "dynamic",
+        "--max-running",
+        "1",
+        "--spec",
+        "16"
+      ],
+      "python": "D:\\basalt-rtx40\\venv\\Scripts\\python.exe",
+      "runtime_paths": [
+        "D:\\cuda13\\toolkit\\bin",
+        "D:\\cuda13\\toolkit\\bin\\x64",
+        "D:\\cuda13\\toolkit\\nvvm\\bin",
+        "D:\\basalt-rtx40\\ffmpeg-shared\\ffmpeg-master-latest-win64-gpl-shared\\bin",
+        "D:\\basalt-rtx40\\src\\basalt-rtx40-main\\bin"
+      ],
+      "server_pid": 6644,
+      "started_at": "2026-12-19T23:34:30+07:00",
+      "gpu_after_load_mib": {
+        "used": 19259,
+        "free": 4880
+      }
+    },
+    "models": {
+      "status": "FAIL",
+      "http_status": 404,
+      "error": "{\"error\": {\"type\": \"invalid_request_error\", \"param\": null, \"code\": \"unknown_url\", \"message\": \"Invalid URL (POST /v1/models)\"}}",
+      "wall_s": 0.0197
+    }
+  },
+  "runs": [
+    {
+      "target": 65536,
+      "status": "OK",
+      "http_status": 200,
+      "error": "",
+      "wall_s": 25.5768,
+      "calibrated_prompt_tokens": 65542,
+      "prompt_chars": 382694,
+      "target_gen": 95082,
+      "nonce": "e3d20a97a5",
+      "effort": "low",
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 19947.0,
+        "memory_free_mib": 4192.0,
+        "util_pct": 2.0,
+        "power_w": 26.61,
+        "temp_c": 49.0,
+        "driver": "616.92"
+      },
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 19951.0,
+        "memory_free_mib": 4188.0,
+        "util_pct": 95.0,
+        "power_w": 416.75,
+        "temp_c": 71.0,
+        "driver": "616.92"
+      },
+      "prompt_tokens": 65542,
+      "completion_tokens": 81,
+      "reasoning_tokens": 70,
+      "finish_reason": "stop",
+      "content": "48217",
+      "reasoning_chars": 292,
+      "reasoning_tail": "Benchmark nonce e3d20a97a5.\nRead archive log carefully.\n\nIMPORTANT RECORD: The audit access code for the river station is 48217. Keep this code for the final question.\n\nQuestion: What is the audit access code for the river station? Reply with ONLY the 5-digit code.\n\nWe must output only 48217",
+      "usage": {
+        "prompt_tokens": 65542,
+        "completion_tokens": 81,
+        "total_tokens": 65623,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 70
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 65542,
+        "prompt_ms": 25066.9,
+        "prompt_per_token_ms": 0.382,
+        "prompt_per_second": 2614.7,
+        "predicted_n": 81,
+        "predicted_ms": 459.0,
+        "predicted_per_token_ms": 5.667,
+        "predicted_per_second": 176.5,
+        "read_ms": 25023.9,
+        "read_per_second": 2619.2,
+        "decode_windows": 14,
+        "decode_window_tokens": 81,
+        "draft_n": 195,
+        "draft_n_accepted": 66
+      },
+      "prefill_tok_s": 2614.7,
+      "decode_tok_s": 176.5,
+      "ttft_source_ms": 25066.9,
+      "total_s": 25.5768,
+      "correct": true,
+      "sampling": {
+        "samples": 25,
+        "gpu_used_mib": {
+          "min": 19947.0,
+          "max": 19947.0,
+          "mean": 19947.0
+        },
+        "gpu_free_mib": {
+          "min": 4192.0,
+          "max": 4192.0,
+          "mean": 4192.0
+        },
+        "gpu_power_w": {
+          "min": 27.06,
+          "max": 447.51,
+          "mean": 406.19
+        },
+        "gpu_temp_c": {
+          "min": 49.0,
+          "max": 76.0,
+          "mean": 73.08
+        },
+        "ram_used_gib": {
+          "min": 43.98,
+          "max": 44.41,
+          "mean": 44.02
+        }
+      }
+    },
+    {
+      "target": 131072,
+      "status": "OK",
+      "http_status": 200,
+      "error": "",
+      "wall_s": 60.2107,
+      "calibrated_prompt_tokens": 131048,
+      "prompt_chars": 766391,
+      "target_gen": 190498,
+      "nonce": "a2e34aa885",
+      "effort": "low",
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 19951.0,
+        "memory_free_mib": 4188.0,
+        "util_pct": 0.0,
+        "power_w": 224.01,
+        "temp_c": 57.0,
+        "driver": "616.92"
+      },
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 20389.0,
+        "memory_free_mib": 3750.0,
+        "util_pct": 99.0,
+        "power_w": 406.66,
+        "temp_c": 75.0,
+        "driver": "616.92"
+      },
+      "prompt_tokens": 131048,
+      "completion_tokens": 79,
+      "reasoning_tokens": 68,
+      "finish_reason": "stop",
+      "content": "48217",
+      "reasoning_chars": 292,
+      "reasoning_tail": "Benchmark nonce a2e34aa885.\nRead archive log carefully.\n\nIMPORTANT RECORD: The audit access code for the river station is 48217. Keep this code for the final question.\n\nQuestion: What is the audit access code for the river station? Reply with ONLY the 5-digit code.\n\nWe must output only 48217",
+      "usage": {
+        "prompt_tokens": 131048,
+        "completion_tokens": 79,
+        "total_tokens": 131127,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 68
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 131048,
+        "prompt_ms": 59625.3,
+        "prompt_per_token_ms": 0.455,
+        "prompt_per_second": 2197.9,
+        "predicted_n": 79,
+        "predicted_ms": 486.8,
+        "predicted_per_token_ms": 6.162,
+        "predicted_per_second": 162.3,
+        "read_ms": 59544.7,
+        "read_per_second": 2200.8,
+        "decode_windows": 13,
+        "decode_window_tokens": 79,
+        "draft_n": 180,
+        "draft_n_accepted": 65
+      },
+      "prefill_tok_s": 2197.9,
+      "decode_tok_s": 162.3,
+      "ttft_source_ms": 59625.3,
+      "total_s": 60.2107,
+      "correct": true,
+      "sampling": {
+        "samples": 59,
+        "gpu_used_mib": {
+          "min": 19951.0,
+          "max": 20385.0,
+          "mean": 20371.85
+        },
+        "gpu_free_mib": {
+          "min": 3754.0,
+          "max": 4188.0,
+          "mean": 3767.15
+        },
+        "gpu_power_w": {
+          "min": 91.89,
+          "max": 448.53,
+          "mean": 415.08
+        },
+        "gpu_temp_c": {
+          "min": 56.0,
+          "max": 79.0,
+          "mean": 76.1
+        },
+        "ram_used_gib": {
+          "min": 42.02,
+          "max": 44.84,
+          "mean": 43.58
+        }
+      }
+    },
+    {
+      "target": 196608,
+      "status": "OK",
+      "http_status": 200,
+      "error": "",
+      "wall_s": 105.0474,
+      "calibrated_prompt_tokens": 196611,
+      "prompt_chars": 1150163,
+      "target_gen": 285939,
+      "nonce": "cf38df36d0",
+      "effort": "low",
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 20389.0,
+        "memory_free_mib": 3750.0,
+        "util_pct": 0.0,
+        "power_w": 88.05,
+        "temp_c": 57.0,
+        "driver": "616.92"
+      },
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 20839.0,
+        "memory_free_mib": 3300.0,
+        "util_pct": 99.0,
+        "power_w": 397.98,
+        "temp_c": 75.0,
+        "driver": "616.92"
+      },
+      "prompt_tokens": 196611,
+      "completion_tokens": 79,
+      "reasoning_tokens": 68,
+      "finish_reason": "stop",
+      "content": "48217",
+      "reasoning_chars": 292,
+      "reasoning_tail": "Benchmark nonce cf38df36d0.\nRead archive log carefully.\n\nIMPORTANT RECORD: The audit access code for the river station is 48217. Keep this code for the final question.\n\nQuestion: What is the audit access code for the river station? Reply with ONLY the 5-digit code.\n\nWe must output only 48217",
+      "usage": {
+        "prompt_tokens": 196611,
+        "completion_tokens": 79,
+        "total_tokens": 196690,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 68
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 196611,
+        "prompt_ms": 104391.3,
+        "prompt_per_token_ms": 0.531,
+        "prompt_per_second": 1883.4,
+        "predicted_n": 79,
+        "predicted_ms": 541.8,
+        "predicted_per_token_ms": 6.858,
+        "predicted_per_second": 145.8,
+        "read_ms": 104213.8,
+        "read_per_second": 1886.6,
+        "decode_windows": 13,
+        "decode_window_tokens": 79,
+        "draft_n": 180,
+        "draft_n_accepted": 65
+      },
+      "prefill_tok_s": 1883.4,
+      "decode_tok_s": 145.8,
+      "ttft_source_ms": 104391.3,
+      "total_s": 105.0474,
+      "correct": true,
+      "sampling": {
+        "samples": 102,
+        "gpu_used_mib": {
+          "min": 20389.0,
+          "max": 20839.0,
+          "mean": 20822.41
+        },
+        "gpu_free_mib": {
+          "min": 3300.0,
+          "max": 3750.0,
+          "mean": 3316.59
+        },
+        "gpu_power_w": {
+          "min": 88.05,
+          "max": 448.21,
+          "mean": 407.55
+        },
+        "gpu_temp_c": {
+          "min": 57.0,
+          "max": 80.0,
+          "mean": 77.63
+        },
+        "ram_used_gib": {
+          "min": 41.11,
+          "max": 42.37,
+          "mean": 41.89
+        }
+      }
+    },
+    {
+      "target": 260000,
+      "status": "OK",
+      "http_status": 200,
+      "error": "",
+      "wall_s": 157.6558,
+      "calibrated_prompt_tokens": 259995,
+      "prompt_chars": 1520811,
+      "target_gen": 378109,
+      "nonce": "106bfda903",
+      "effort": "low",
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 20839.0,
+        "memory_free_mib": 3300.0,
+        "util_pct": 0.0,
+        "power_w": 51.04,
+        "temp_c": 56.0,
+        "driver": "616.92"
+      },
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 4090",
+        "memory_total_mib": 24564.0,
+        "memory_used_mib": 21267.0,
+        "memory_free_mib": 2872.0,
+        "util_pct": 99.0,
+        "power_w": 391.76,
+        "temp_c": 76.0,
+        "driver": "616.92"
+      },
+      "prompt_tokens": 259995,
+      "completion_tokens": 77,
+      "reasoning_tokens": 66,
+      "finish_reason": "stop",
+      "content": "48217",
+      "reasoning_chars": 287,
+      "reasoning_tail": "Benchmark nonce 106bfda903.\nRead archive log carefully.\n\nFind IMPORTANT RECORD: The audit access code for the river station is 48217. Keep this code for the final question.\n\nQuestion: What is the audit access code for the river station? Reply with ONLY the 5-digit code.\n\nSo output 48217",
+      "usage": {
+        "prompt_tokens": 259995,
+        "completion_tokens": 77,
+        "total_tokens": 260072,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 66
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 259995,
+        "prompt_ms": 156905.1,
+        "prompt_per_token_ms": 0.603,
+        "prompt_per_second": 1657.0,
+        "predicted_n": 77,
+        "predicted_ms": 635.4,
+        "predicted_per_token_ms": 8.252,
+        "predicted_per_second": 121.2,
+        "read_ms": 156656.9,
+        "read_per_second": 1659.6,
+        "decode_windows": 14,
+        "decode_window_tokens": 77,
+        "draft_n": 190,
+        "draft_n_accepted": 63
+      },
+      "prefill_tok_s": 1657.0,
+      "decode_tok_s": 121.2,
+      "ttft_source_ms": 156905.1,
+      "total_s": 157.6558,
+      "correct": true,
+      "sampling": {
+        "samples": 153,
+        "gpu_used_mib": {
+          "min": 20839.0,
+          "max": 21265.0,
+          "mean": 21256.65
+        },
+        "gpu_free_mib": {
+          "min": 2874.0,
+          "max": 3300.0,
+          "mean": 2882.35
+        },
+        "gpu_power_w": {
+          "min": 50.82,
+          "max": 447.87,
+          "mean": 400.99
+        },
+        "gpu_temp_c": {
+          "min": 56.0,
+          "max": 81.0,
+          "mean": 77.75
+        },
+        "ram_used_gib": {
+          "min": 41.15,
+          "max": 41.93,
+          "mean": 41.64
+        }
+      }
+    }
+  ],
+  "updated_at": "2026-12-19T23:42:29+07:00",
+  "sampling_summary": {
+    "idle_before": {
+      "samples": 1,
+      "gpu_used_mib": {
+        "min": 19947.0,
+        "max": 19947.0,
+        "mean": 19947.0
+      },
+      "gpu_free_mib": {
+        "min": 4192.0,
+        "max": 4192.0,
+        "mean": 4192.0
+      },
+      "gpu_power_w": {
+        "min": 33.26,
+        "max": 33.26,
+        "mean": 33.26
+      },
+      "gpu_temp_c": {
+        "min": 49.0,
+        "max": 49.0,
+        "mean": 49.0
+      },
+      "ram_used_gib": {
+        "min": 44.44,
+        "max": 44.44,
+        "mean": 44.44
+      }
+    },
+    "idle_after": {
+      "samples": 1,
+      "gpu_used_mib": {
+        "min": 21267.0,
+        "max": 21267.0,
+        "mean": 21267.0
+      },
+      "gpu_free_mib": {
+        "min": 2872.0,
+        "max": 2872.0,
+        "mean": 2872.0
+      },
+      "gpu_power_w": {
+        "min": 377.5,
+        "max": 377.5,
+        "mean": 377.5
+      },
+      "gpu_temp_c": {
+        "min": 66.0,
+        "max": 66.0,
+        "mean": 66.0
+      },
+      "ram_used_gib": {
+        "min": 41.62,
+        "max": 41.62,
+        "mean": 41.62
+      }
+    },
+    "cells": {
+      "65536": {
+        "samples": 25,
+        "gpu_used_mib": {
+          "min": 19947.0,
+          "max": 19947.0,
+          "mean": 19947.0
+        },
+        "gpu_free_mib": {
+          "min": 4192.0,
+          "max": 4192.0,
+          "mean": 4192.0
+        },
+        "gpu_power_w": {
+          "min": 27.06,
+          "max": 447.51,
+          "mean": 406.19
+        },
+        "gpu_temp_c": {
+          "min": 49.0,
+          "max": 76.0,
+          "mean": 73.08
+        },
+        "ram_used_gib": {
+          "min": 43.98,
+          "max": 44.41,
+          "mean": 44.02
+        }
+      },
+      "131072": {
+        "samples": 59,
+        "gpu_used_mib": {
+          "min": 19951.0,
+          "max": 20385.0,
+          "mean": 20371.85
+        },
+        "gpu_free_mib": {
+          "min": 3754.0,
+          "max": 4188.0,
+          "mean": 3767.15
+        },
+        "gpu_power_w": {
+          "min": 91.89,
+          "max": 448.53,
+          "mean": 415.08
+        },
+        "gpu_temp_c": {
+          "min": 56.0,
+          "max": 79.0,
+          "mean": 76.1
+        },
+        "ram_used_gib": {
+          "min": 42.02,
+          "max": 44.84,
+          "mean": 43.58
+        }
+      },
+      "196608": {
+        "samples": 102,
+        "gpu_used_mib": {
+          "min": 20389.0,
+          "max": 20839.0,
+          "mean": 20822.41
+        },
+        "gpu_free_mib": {
+          "min": 3300.0,
+          "max": 3750.0,
+          "mean": 3316.59
+        },
+        "gpu_power_w": {
+          "min": 88.05,
+          "max": 448.21,
+          "mean": 407.55
+        },
+        "gpu_temp_c": {
+          "min": 57.0,
+          "max": 80.0,
+          "mean": 77.63
+        },
+        "ram_used_gib": {
+          "min": 41.11,
+          "max": 42.37,
+          "mean": 41.89
+        }
+      },
+      "260000": {
+        "samples": 153,
+        "gpu_used_mib": {
+          "min": 20839.0,
+          "max": 21265.0,
+          "mean": 21256.65
+        },
+        "gpu_free_mib": {
+          "min": 2874.0,
+          "max": 3300.0,
+          "mean": 2882.35
+        },
+        "gpu_power_w": {
+          "min": 50.82,
+          "max": 447.87,
+          "mean": 400.99
+        },
+        "gpu_temp_c": {
+          "min": 56.0,
+          "max": 81.0,
+          "mean": 77.75
+        },
+        "ram_used_gib": {
+          "min": 41.15,
+          "max": 41.93,
+          "mean": 41.64
+        }
+      }
+    },
+    "samples_csv": "D:\\Github\\muse-glimmer-1.5-30b-rtx4090-audit\\results\\muse-glimmer-2026-12\\basalt-cuda13-context-64k-260k-20261219-233631-samples.csv"
+  }
+}

@@ -1,0 +1,18 @@
+test,run,status,prompt_tokens,completion_tokens,reasoning_tokens,ttft_ms,total_s,prefill_tok_s,decode_tok_s,finish_reason,peak_vram_mib,ram_peak_gib,correct,of,note
+smoke,1,OK,162,33,18,525.5,0.6396,376.1,198.1,stop,19331.0,45.9,1,1,reasoning_effort=low; expects exact MUSE_GLIMMER_OK
+identity,1,OK,167,97,79,216.7,0.597,1205.8,226.1,stop,19341.0,45.8,,,identity
+decode,1,OK,196,128,64,211.3,1.1063,1443.3,139.8,length,19345.0,45.8,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,2,OK,197,128,64,211.0,1.0563,1452.8,148.7,length,19353.0,45.9,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+decode,3,OK,195,128,63,231.6,1.0802,1422.3,142.9,length,19353.0,46.0,,,reasoning_effort=low; nonce in prompt; cache_prompt=false
+prefill,1,OK,564,72,61,350.8,0.5471,2073.5,295.2,stop,19361.0,46.0,1,1,needle-in-haystack target ~512 tokens; expects 48217
+prefill,2,OK,1633,52,41,631.0,0.7834,3091.0,254.8,stop,19397.0,46.0,1,1,needle-in-haystack target ~2048 tokens; expects 48217
+prefill,3,OK,5885,52,41,1910.6,2.0926,3225.5,222.6,stop,19483.0,46.0,1,1,needle-in-haystack target ~8192 tokens; expects 48217
+reasoning,1,OK,381,929,884,258.9,3.9519,2074.0,248.6,stop,19399.0,44.4,6,6,effort_low
+reasoning,1,OK,381,3126,3081,248.1,12.6971,2198.5,250.9,stop,19469.0,44.4,6,6,effort_xhigh
+thinking,1,OK,170,260,250,224.8,1.7062,1146.3,170.1,stop,19387.0,44.1,1,1,17*23=391; effort xhigh
+json,1,OK,217,224,120,214.9,1.0386,1558.9,257.6,stop,19387.0,44.0,1,1,strict JSON array; valid
+code,1,OK,188,168,64,230.4,0.752,1371.3,296.3,stop,19385.0,44.0,6,6,passed 6/6
+vision,1,OK,933,229,192,905.2,1.9693,1836.6,206.4,stop,19407.0,44.1,4,4,image QA; all 4 fields
+tool,1,OK,769,91,6,361.2,0.5642,2703.0,368.0,tool_calls,19403.0,44.1,1,2,"tool calling; expected 2 tool calls, got 1"
+code2,1,OK,226,273,169,216.3,1.2327,1607.4,256.8,stop,19391.0,44.1,8,8,passed 8/8
+video,1,OK,397,120,109,1020.8,1.7384,631.0,157.0,stop,19395.0,44.1,1,1,video code 73915

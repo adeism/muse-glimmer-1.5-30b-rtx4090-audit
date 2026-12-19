@@ -18,7 +18,7 @@ Q5 needs `--no-mmproj-offload` to fit and leaves only 649 MiB VRAM free.
 
 Full report: [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
 
-Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode options are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). Ready-made server presets and client settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md). Cross-engine follow-up on Basalt-RTX40 is in [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
+Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode options are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md). Ready-made server presets and client settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md). Cross-engine follow-up on Basalt-RTX40 is in [BASALT-2026-12-19.md](BASALT-2026-12-19.md); the CUDA 13 rebuild and 64K–260K context sweep are in [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
 
 ## Machine state at measurement
 
@@ -176,13 +176,27 @@ OpenCode variants) are tabulated in [PRESETS-2026-12.md](PRESETS-2026-12.md).
 - **Reference:** upstream `jesdga95/basalt` v0.10.0 includes Muse Glimmer 1.5
   but targets Blackwell (`sm_120`/`sm_121`) only; the 4090 needs the Ada fork.
   Raw JSON/CSV/logs are under `results/muse-glimmer-2026-12/basalt-*`.
+- **CUDA 13 rebuild + 64K–260K context sweep (2026-12-19,**
+  [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md)**):** rebuilt same
+  source `143e1d220` with CUDA **13.0.88** (`sm_89`, cuBLAS **13.0.2** from
+  `D:\cuda13\toolkit\bin\x64`). Engine fixtures within noise of 12.9 (spec16
+  conv/struct/prose **145.60 / 546.66 / 108.02 tok/s**; 16K prefill
+  **3,054.46 tok/s**). At configured **262,144** context, actual needle prompts
+  passed at **65,542 / 131,048 / 196,611 / 259,995 tokens**: prefill
+  **2,614.7 / 2,197.9 / 1,883.4 / 1,657.0 tok/s**, decode **176.5 / 162.3 /
+  145.8 / 121.2 tok/s**, walls **25.58 / 60.21 / 105.05 / 157.66 s**, peak
+  VRAM **21,265 MiB used / 2,874 MiB free** at 259,995 tokens; real 67,429-token
+  QA 5/5 in 27.04 s. Suite: vision 4/4 1.97 s, video `73915` 1.74 s, reasoning
+  low/xhigh 6/6, code 6/6 + 8/8; tool calling still 1/2. Context standard
+  (32K/64K/128K/256K tiers, 262,144 default where fits) is documented in all
+  three audit repos' `AGENTS.md`.
 
 ## Quick start
 
 ```powershell
 cd D:\Github\muse-glimmer-1.5-30b-rtx4090-audit
 
-# Start Q4 (currently running from this audit on :18097, PID 37916)
+# Start Q4 (currently running from this audit on :18097, PID 57160)
 .\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run
 .\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768
 
@@ -204,7 +218,7 @@ $py = 'D:\Strata0213\terminal\current\python\python.exe'
   --config .\logs\muse-glimmer-q4_k_xl-ctx32768-launch.json `
   --server-log .\logs\muse-glimmer-q4_k_xl-ctx32768-stderr.log `
   --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
-  --llama-pid 37916 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
+  --llama-pid 57160 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
 ```
 
 `start_muse_glimmer.ps1` is a dry run unless `-Run` is passed; it refuses a
@@ -226,10 +240,15 @@ before stopping it and waits for port clear + idle VRAM.
   use case, and OpenCode option mapping.
 - `BASALT-2026-12-19.md` — Basalt-RTX40 Muse Glimmer 1.5 NVFP4 test:
   upstream reference check, engine bench, server suite, real prompts,
-  long context, caveats and artifacts.
+  long context, caveats and artifacts (CUDA 12.9 build).
+- `BASALT-CUDA13-2026-12-19.md` — CUDA 13.0.88 rebuild, suite/real prompts,
+  and 64K–260K actual-token context sweep under the repository context
+  standard.
 - `AGENTS.md` — workspace guide, protocol and machine state for future runs.
 - `scripts/real_prompt_tests.py` — real-prompt client (`short`: coding +
   screenshot; `long`: codebase constant retrieval).
+- `scripts/muse_context_sweep.py` — calibrated long-context needle sweep
+  (64K–260K actual prompt tokens; JSON/CSV/samples).
 - `scripts/bench_muse_glimmer.py` — benchmark client (smoke, identity, decode,
   prefill+needle, six-problem reasoning arms, thinking probe, strict JSON,
   code, code2, vision, tool and video tests, GPU/RAM sampler).

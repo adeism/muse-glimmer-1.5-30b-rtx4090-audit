@@ -66,28 +66,32 @@ Do not commit models or old audit artifacts here.
   the December 18–19 Muse Glimmer 1.5 vision/video commits (#35153, #35170,
   #35195). Do not substitute the older b13400/b13029 builds: they have no
   Muse Glimmer support.
-- **Basalt-RTX40 (tested 2026-12-19, report `BASALT-2026-12-19.md`):**
-  upstream `jesdga95/basalt` **v0.10.0** adds Muse Glimmer 1.5 but targets
-  Blackwell (`sm_120`/`sm_121`) only. The test used Ada fork source clone
-  `D:\basalt-rtx40\src\basalt-rtx40-main` at commit
+- **Basalt-RTX40 (tested 2026-12-19, reports `BASALT-2026-12-19.md`,
+  `BASALT-CUDA13-2026-12-19.md`):** upstream `jesdga95/basalt` **v0.10.0**
+  adds Muse Glimmer 1.5 but targets Blackwell (`sm_120`/`sm_121`) only. Tests
+  used Ada fork source clone `D:\basalt-rtx40\src\basalt-rtx40-main` at commit
   `143e1d22007b6f51ffa5b70cf42ecd37fa016f8a` (merged PR #65 = upstream 0.10.0 +
   follow-up fixes + Ada port; no fork release with Muse existed at test time;
-  latest tag v0.3.14). Self-built Release `sm_89` with MSVC 19.44.35216 and
-  **CUDA toolkit 12.9.86** (release.yml `CUDA_VERSION` edited 13.0.2→12.9 for
-  the local check only; bench JSON commit `143e1d2200-dirty`; binary reports
-  `Basalt-RTX40-v0.3.14`). Binaries in
-  `D:\basalt-rtx40\src\basalt-rtx40-main\bin\`; Python server venv
-  `D:\basalt-rtx40\venv\Scripts\python.exe` (3.12.9, packages match uv.lock).
-  Pack `D:\basalt-rtx40\models\muse-glimmer-1.5\Muse-Glimmer-1.5-30B-NVFP4.basalt`
+  latest tag v0.3.14). First build used MSVC 19.44.35216 + CUDA **12.9.86**
+  (binaries backed up in `D:\basalt-rtx40\bin-cuda12.9`); current `bin/`
+  binaries are the **CUDA 13.0.88** rebuild (same source, `release.yml` restored
+  to `CUDA_VERSION: "13.0.2"`, portable toolkit at `D:\cuda13\toolkit`:
+  nvcc 13.0.88, cudart 13.0.96, cccl 13.0.85, libnvvm 13.0.88, libcublas
+  13.0.2.14). `basalt doctor` reports **cuBLAS 13.0.2**
+  (`D:\cuda13\toolkit\bin\x64\cublas64_13.dll`); engine log says CUDA driver
+  13.4 / runtime 13.0; binaries report `Basalt-RTX40-v0.3.14`. Python server
+  venv `D:\basalt-rtx40\venv\Scripts\python.exe` (3.12.9, packages match
+  uv.lock). Pack
+  `D:\basalt-rtx40\models\muse-glimmer-1.5\Muse-Glimmer-1.5-30B-NVFP4.basalt`
   (19,307,681,408 bytes, SHA-256
   `81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e`; identical
   to upstream `jesdga/Muse-Glimmer-1.5-Basalt`). Shared FFmpeg 9 DLLs for
   video live in
   `D:\basalt-rtx40\ffmpeg-shared\ffmpeg-master-latest-win64-gpl-shared\bin`
   (must be on PATH or server logs `video off`; static `C:\ffmpeg\bin` has no
-  DLLs). Runtime PATH used: CUDA 13 DLL folder from Strata q4_lite, torch lib,
-  basalt bin, and FFmpeg bin for video. `basalt doctor` reported cuBLAS 12.9.1
-  from the CUDA 12.9 toolkit because of the local CUDA 12.9 build.
+  DLLs). CUDA 13 runtime PATH: `D:\cuda13\toolkit\bin`,
+  `D:\cuda13\toolkit\bin\x64`, `D:\cuda13\toolkit\nvvm\bin`, FFmpeg bin,
+  `bin`.
 - **Same GPU, other models (separate repos):** Qwen4/Swift Strata server on
   `127.0.0.1:18099`; DeepSeek ISTA-DAS-Coder patched-free Strata server on
   `:18097` (currently stopped, repo
@@ -130,10 +134,13 @@ Do not commit models or old audit artifacts here.
   `muse-q5kxl-32k`, `muse-q5kxl-131k`).
 - `PRESETS-2026-12.md` — six server presets (`-Preset`), client settings by
   use case, OpenCode option mapping and validation.
-- `BASALT-2026-12-19.md` — Basalt-RTX40 Muse Glimmer 1.5 NVFP4 test:
-  upstream `jesdga95/basalt` reference check, build provenance, `basalt-bench`
-  spec0/spec16, server suite, video FFmpeg setup, real prompts, long context
-  and caveats.
+- `BASALT-2026-12-19.md` — Basalt-RTX40 Muse Glimmer 1.5 NVFP4 test
+  (CUDA 12.9 build): upstream `jesdga95/basalt` reference check, build
+  provenance, `basalt-bench` spec0/spec16, server suite, video FFmpeg setup,
+  real prompts, long context and caveats.
+- `BASALT-CUDA13-2026-12-19.md` — CUDA 13.0.88 rebuild, same-source parity,
+  server suite, real prompts, and 64K–260K actual-token context sweep under
+  the context standard.
 - `scripts/bench_muse_glimmer.py` — benchmark client: smoke, identity,
   decode, prefill+needle, six-problem reasoning across reasoning_effort arms,
   thinking arithmetic probe, strict JSON, Python code (`code`, `code2`),
@@ -173,8 +180,12 @@ Do not commit models or old audit artifacts here.
   `real-long-q5-131k-cpummproj-*` (+ real-long engine logs); Basalt results
   `basalt-muse-nvfp4-bench-{spec0,spec16}-*`, `basalt-muse-nvfp4-suite-*`,
   `basalt-muse-nvfp4-video-*`, `basalt-real-short-low-*`,
-  `basalt-real-long-262k-*`, `basalt-retests-{reasoning,tool}-20261219.jsonl`
-  plus corresponding copied engine/server logs; retained preliminary Q5 runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
+  `basalt-real-long-262k-*`, `basalt-retests-{reasoning,tool}-20261219.jsonl`;
+  `basalt-cuda13-bench-{spec0,spec16}-*`, `basalt-cuda13-muse-suite-*`,
+  `basalt-cuda13-real-short-low-*`, `basalt-cuda13-real-long-262k-*`,
+  `basalt-cuda13-context-64k-260k-*` (+ `basalt-cuda13-engine.txt`,
+  `basalt-cuda13-muse-server.txt` and bench logs); retained preliminary Q5
+  runs `muse-q5_k_xl-ctx32768-20261219-200716.*` and
   `muse-q5_k_xl-xhigh-probe-20261219-201033.*`. Never overwrite old results;
   add timestamped descriptive files.
 - `logs/` (gitignored) — local server stdout/stderr logs, PID files.
@@ -282,13 +293,26 @@ layers + mmproj Q4_K_M on CUDA0, single slot, 16 threads, batch 2048/ubatch
     (only get_weather; 4/4 targeted probes same). Real coding 2.88 s,
     screenshot 4/4 2.16 s, long 67,429-token 262K context 5/5 28.12 s
     (prefill 2,610.0, decode 191.1 tok/s); VRAM 18,923 MiB used / 5,216 free
-    at 32K load, suite peak 19,143 / 4,996, 262K long 19,535 / 4,604. Restored
-    final server is llama.cpp Q4-32K PID 37916 (Basalt stopped, port 18098
-    clear). OpenCode options unchanged.
+    at 32K load, suite peak 19,143 / 4,996, 262K long 19,535 / 4,604.
+  - Basalt CUDA 13 + 64K–260K context (`BASALT-CUDA13-2026-12-19.md`):
+    rebuilt source `143e1d220` with CUDA 13.0.88 / cuBLAS 13.0.2 (doctor
+    clean). Engine spec16 conv/struct/prose 145.60/546.66/108.02 tok/s; spec0
+    49.69/48.81/49.74; pp16384 3,054.46 (within noise vs 12.9). Server at
+    configured 262,144 context (canonical 256K tier), kv int8: decode
+    139.8/148.7/142.9 (mean 143.80), prefill 2,073.5/3,091.0/3,225.5;
+    reasoning low 6/6, xhigh 6/6, thinking 391, JSON valid, code 6/6, code2
+    8/8, vision 4/4 1.97 s, video 73915 1.74 s, tool still 1/2 (only
+    get_weather); real coding 2.9002 s, screenshot 4/4 2.1826 s, 67,429-token
+    QA 5/5 27.04 s. Context sweep actual prompts 65,542 / 131,048 / 196,611 /
+    259,995: prefill 2,614.7 / 2,197.9 / 1,883.4 / 1,657.0 tok/s; decode
+    176.5 / 162.3 / 145.8 / 121.2 tok/s; walls 25.58 / 60.21 / 105.05 /
+    157.66 s; all needle ✓, cache_n=0, 512 max tokens; peak 21,265 MiB used /
+    2,874 free at 259,995; RAM peak 44.84 GiB. Restored final server is
+    llama.cpp Q4-32K PID 57160 (Basalt stopped, port 18098 clear).
 - Full report: `MUSE-GLIMMER-15-30B-2026-12.md`; playbook
   `USE-CASES-2026-12.md`; real prompts `REAL-PROMPTS-2026-12.md`; presets
-  `PRESETS-2026-12.md`; Basalt test `BASALT-2026-12-19.md`; README summary
-  in sync.
+  `PRESETS-2026-12.md`; Basalt tests `BASALT-2026-12-19.md`,
+  `BASALT-CUDA13-2026-12-19.md`; README summary in sync.
 
 ## Context standard for all testing (updated 2026-12-19)
 
@@ -390,23 +414,27 @@ reporting rule:
 - Server logs: `logs/<label>-stdout.log` (server stdout) and
   `logs/<label>-stderr.log` (llama.cpp errors/logs); PID file
   `logs/<label>.pid`; launch config `logs/<label>-launch.json`.
-- **Currently running (at end of 2026-12-19 Basalt test):** Q4_K_XL baseline
-  on port 18097, PID **37916**, alias
+- **Currently running (at end of 2026-12-19 CUDA 13 Basalt test):** Q4_K_XL
+  baseline on port 18097, PID **57160**, alias
   `muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, q8_0 KV, mmproj
-  GPU; 17,851 MiB VRAM used / 6,288 MiB free. OpenCode
-  `strata-muse/muse-q4kxl-32k` points at this server. The Basalt test server
-  on 18098 is stopped (port clear); DeepSeek ISTA-DAS-Coder and Swift `:18099`
-  are stopped. Stop Muse (Q4) with
+  GPU; 18,187 MiB VRAM used / 5,952 MiB free. OpenCode
+  `strata-muse/muse-q4kxl-32k` points at this server. The Basalt CUDA 13 test
+  server on 18098 is stopped (port clear); DeepSeek ISTA-DAS-Coder and Swift
+  `:18099` are stopped. Stop Muse (Q4) with
   `.\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768`
   before starting any other GPU server (DeepSeek `:18097`, Swift `:18099`,
   Basalt `:18098`). Do not restart them unless asked.
-- **Basalt test launcher (manual, not a repo script):** set PATH to FFmpeg
-  bin (optional video), CUDA 13 DLL folder from Strata q4_lite, torch lib and
-  basalt bin, then
-  `D:\basalt-rtx40\src\basalt-rtx40-main\bin\basalt.exe serve D:\basalt-rtx40\models\muse-glimmer-1.5\Muse-Glimmer-1.5-30B-NVFP4.basalt --python D:\basalt-rtx40\venv\Scripts\python.exe --port 18098 --host 127.0.0.1 --max-context 32768 --kv int8 --vision dynamic --max-running 1 --spec 16`.
+- **Basalt test launcher (manual, not a repo script; CUDA 13 build):** set
+  PATH to `D:\cuda13\toolkit\bin`, `D:\cuda13\toolkit\bin\x64`,
+  `D:\cuda13\toolkit\nvvm\bin`, FFmpeg shared bin,
+  `D:\basalt-rtx40\src\basalt-rtx40-main\bin`, then
+  `basalt.exe serve PACK --python D:\basalt-rtx40\venv\Scripts\python.exe --port 18098 --host 127.0.0.1 --max-context 262144 --kv int8 --vision dynamic --max-running 1 --spec 16`.
+  Use the context standard (262,144 default; sweep 64K/128K/256K).
   Stop all `basalt.exe`/Python processes matching port 18098 afterwards
   (`basalt serve` spawns Python + engine children); wait for idle VRAM
-  (~909 MiB desktop). Exact logs/commands in `BASALT-2026-12-19.md`.
+  (~1.2 GiB desktop in the latest runs). Exact logs/commands in
+  `BASALT-CUDA13-2026-12-19.md`; old CUDA 12.9 binaries are in
+  `D:\basalt-rtx40\bin-cuda12.9`.
 
 ## Benchmark client usage
 

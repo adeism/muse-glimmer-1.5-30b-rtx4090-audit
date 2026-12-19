@@ -1,0 +1,5 @@
+target,status,calibrated_prompt_tokens,prompt_tokens,completion_tokens,reasoning_tokens,prefill_tok_s,decode_tok_s,prompt_ms,total_s,finish_reason,correct,peak_gpu_used_mib,min_gpu_free_mib,peak_ram_used_gib,error
+65536,OK,65542,65542,81,70,2614.7,176.5,25066.9,25.5768,stop,True,19947.0,4192.0,44.41,
+131072,OK,131048,131048,79,68,2197.9,162.3,59625.3,60.2107,stop,True,20385.0,3754.0,44.84,
+196608,OK,196611,196611,79,68,1883.4,145.8,104391.3,105.0474,stop,True,20839.0,3300.0,42.37,
+260000,OK,259995,259995,77,66,1657.0,121.2,156905.1,157.6558,stop,True,21265.0,2874.0,41.93,

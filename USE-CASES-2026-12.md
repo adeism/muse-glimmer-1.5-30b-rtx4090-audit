@@ -8,6 +8,8 @@ to validate each recommendation. Every number was measured on this machine on
 [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md). Ready-made
 server presets and client settings: [PRESETS-2026-12.md](PRESETS-2026-12.md).
 Cross-engine Basalt-RTX40 test: [BASALT-2026-12-19.md](BASALT-2026-12-19.md).
+CUDA 13 rebuild and 64K–260K context sweep:
+[BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
 
 ## Configurations referenced below
 
@@ -103,6 +105,17 @@ dynamic --spec 16`), 18,923 MiB VRAM used / 5,216 MiB free at 32K load:
   retests got only `get_weather`); one nonce-prefixed `low` six-problem sample
   4/6 (targeted low 6/6 twice). Upstream Basalt 0.10.0 is Blackwell-only; no
   official fork release with Muse existed at test time.
+- **CUDA 13 rebuild + 64K–260K context sweep** (`BASALT-CUDA13-2026-12-19.md`):
+  same source built with CUDA 13.0.88 / cuBLAS 13.0.2; engine fixtures within
+  noise; 262,144-context server suite passed (decode 143.80 mean, vision 4/4
+  1.97 s, video `73915` 1.74 s, reasoning low/xhigh 6/6, code 6/6 + 8/8; tool
+  still 1/2). Context sweep actual prompts **65,542 / 131,048 / 196,611 /
+  259,995 tokens** all passed with prefill **2,614.7 / 2,197.9 / 1,883.4 /
+  1,657.0 tok/s** and decode **176.5 / 162.3 / 145.8 / 121.2 tok/s**; walls
+  25.58 / 60.21 / 105.05 / 157.66 s; peak 21,265 MiB used / 2,874 free at
+  259,995. Real 67,429-token QA 5/5 in 27.04 s. Testing context standard is
+  documented in all three audit repos' `AGENTS.md` (64K/128K/256K sweep;
+  262,144 default where it fits).
 
 ### Interpretation and limits of the testing
 
@@ -178,10 +191,10 @@ $srvPid = [int](Get-Content .\logs\muse-glimmer-q4_k_xl-ctx262144.pid -Raw).Trim
   -Label muse-glimmer-q5_k_xl-ctx32768-dflash-cpummproj -Run
 ```
 
-Current state at the end of this follow-up (2026-12-19): Q4-32K baseline is
-running on `http://127.0.0.1:18097/v1` (PID **37916**, alias
-`muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, 17,851 MiB VRAM
-used / 6,288 MiB free). Launch presets are in
+Current state after the 2026-12-19 CUDA 13 Basalt test: Q4-32K baseline is
+running on `http://127.0.0.1:18097/v1` (PID **57160**, alias
+`muse-glimmer-1.5-30b-ud-q4_k_xl`, 32K context, no DFlash, 18,187 MiB VRAM
+used / 5,952 MiB free). Launch presets are in
 [PRESETS-2026-12.md](PRESETS-2026-12.md). OpenCode has four
 `strata-muse` options (`muse-q4kxl-32k`, `muse-q4kxl-262k`, `muse-q5kxl-32k`,
 `muse-q5kxl-131k`); clean backups are

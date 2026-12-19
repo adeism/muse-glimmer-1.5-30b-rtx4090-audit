@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "kind": "muse-glimmer-real-prompts",
+  "suite": "long",
+  "created_at": "2026-12-19T23:35:46+07:00",
+  "metadata": {
+    "url": "http://127.0.0.1:18098",
+    "model": "Muse Glimmer 1.5 30B NVFP4",
+    "engine_label": "Basalt-RTX40-0.10.0-source-143e1d2-CUDA13.0.88-cuBLAS13.0.2-ctx262144",
+    "effort": "low",
+    "config": "logs\\basalt-cuda13-muse-262k\\launch.json",
+    "server_log": "logs\\basalt-cuda13-muse-262k\\server.log",
+    "gpu_before": "19439 MiB, 4700 MiB",
+    "gpu_after_request": "19941 MiB, 4198 MiB",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.15"
+  },
+  "tests": {
+    "long_context": {
+      "wall_s": 27.0393,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "{\"answer_room_min_cap\": 1024, \"image_url_max_mib\": 32, \"split_max_lanes\": 8, \"ds41_slot_gb_default\": 2, \"openai_max_stop\": 4}",
+      "reasoning_chars": 436,
+      "reasoning_tail": "Read excerpt, answer JSON only keys: answer_room_min_cap, image_url_max_mib, split_max_lanes, ds41_slot_gb_default, openai_max_stop\n\nFind values:\n\nANSWER_ROOM_MIN_CAP = 1024\nIMAGE_URL_MAX = 32 << 20 => 32 MiB\nSPLIT_MAX_LANES = 8\nDS41_SLOT_GB_DEFAULT = \"2\" => likely 2 ? Probably numeric 2. Could be \"2\". Key ds41_slot_gb_default - default is string \"2\". Might expect 2. Check similar: probably int 2.\n\nOPENAI_MAX_STOP = 4\n\nProvide JSON.",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 67429,
+        "completion_tokens": 196,
+        "total_tokens": 67625,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 138
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 67429,
+        "prompt_ms": 25971.8,
+        "prompt_per_token_ms": 0.385,
+        "prompt_per_second": 2596.2,
+        "predicted_n": 196,
+        "predicted_ms": 934.2,
+        "predicted_per_token_ms": 4.766,
+        "predicted_per_second": 209.8,
+        "read_ms": 25946.4,
+        "read_per_second": 2598.8,
+        "decode_windows": 28,
+        "decode_window_tokens": 196,
+        "draft_n": 405,
+        "draft_n_accepted": 168
+      },
+      "response_id": "chatcmpl-23f26a8671484900827c8102",
+      "corpus_path": "D:\\Strata0213\\src\\strata\\serve\\server.py",
+      "corpus_chars": 280000,
+      "corpus_sha256": "e5858b54c9b0397a7b4980e4964a228d63c3fd0d0d400588a66fc360f78b61ef",
+      "prompt_chars": 280329,
+      "expected": {
+        "answer_room_min_cap": 1024,
+        "image_url_max_mib": 32,
+        "split_max_lanes": 8,
+        "ds41_slot_gb_default": "2",
+        "openai_max_stop": 4
+      },
+      "answer_json": {
+        "answer_room_min_cap": 1024,
+        "image_url_max_mib": 32,
+        "split_max_lanes": 8,
+        "ds41_slot_gb_default": 2,
+        "openai_max_stop": 4
+      },
+      "correct": 5,
+      "of": 5,
+      "parse_error": ""
+    }
+  },
+  "updated_at": "2026-12-19T23:36:13+07:00"
+}

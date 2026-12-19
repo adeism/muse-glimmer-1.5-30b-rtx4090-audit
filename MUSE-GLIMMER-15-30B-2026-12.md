@@ -32,7 +32,8 @@ extended decode). Real-prompt tests and the OpenCode options are in
 [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md); launch presets and client
 settings are in [PRESETS-2026-12.md](PRESETS-2026-12.md). Cross-engine
 Basalt-RTX40 test (Muse Glimmer 1.5 NVFP4, RTX 4090, upstream reference check):
-[BASALT-2026-12-19.md](BASALT-2026-12-19.md).
+[BASALT-2026-12-19.md](BASALT-2026-12-19.md); CUDA 13 rebuild and 64K–260K
+context sweep: [BASALT-CUDA13-2026-12-19.md](BASALT-CUDA13-2026-12-19.md).
 
 ## Machine and software state
 
@@ -446,14 +447,25 @@ all raw files are timestamped in `results/muse-glimmer-2026-12/`.
   DLLs; real coding 2.88 s, screenshot 4/4 2.16 s, 67,429-token QA 5/5 28.12 s
   at 262K (prefill 2,610 tok/s, decode 191.1 tok/s); 32K load 18,923 MiB used /
   5,216 MiB free.
+- **Basalt-RTX40 CUDA 13 rebuild + context sweep (`BASALT-CUDA13-2026-12-19.md`):**
+  rebuilt source `143e1d220` with CUDA 13.0.88/cuBLAS 13.0.2; engine spec16
+  conv/struct/prose 145.60/546.66/108.02 tok/s, pp16384 3,054.46 (within noise
+  vs CUDA 12.9); server at 262,144 context kv int8: decode 143.80 mean,
+  reasoning low/xhigh 6/6, code 6/6 + 8/8, vision 4/4 1.97 s, video 73915
+  1.74 s, tool 1/2, real coding 2.9002 s, screenshot 4/4 2.1826 s, 67,429-token
+  QA 5/5 27.04 s. Actual-token sweep 65,542 / 131,048 / 196,611 / 259,995:
+  prefill 2,614.7/2,197.9/1,883.4/1,657.0 tok/s, decode
+  176.5/162.3/145.8/121.2, walls 25.58/60.21/105.05/157.66 s, all needle ✓;
+  peak VRAM 21,265 MiB / 2,874 free; context standard now in all three audit
+  AGENTS.md files.
 
 ## Run and artifacts
 
 Server state at the end of this audit (2026-12-19):
 
 - **Running:** `UD-Q4_K_XL` on `http://127.0.0.1:18097/v1` (alias
-  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **37916**, 32,768 context, no
-  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; 17,851 MiB VRAM used, 6,288 MiB free).
+  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **57160**, 32,768 context, no
+  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; 18,187 MiB VRAM used, 5,952 MiB free).
   Web UI is at `http://127.0.0.1:18097/`. OpenCode options
   `strata-muse/muse-q4kxl-32k` (32K), `muse-q4kxl-262k` (262K),
   `muse-q5kxl-32k` (32K), `muse-q5kxl-131k` (131K) exist; see
@@ -489,7 +501,13 @@ Tracked in this repository:
   results and the four OpenCode `strata-muse` model options.
 - `PRESETS-2026-12.md` — six server presets, client settings by use case,
   OpenCode option mapping and validation.
+- `BASALT-2026-12-19.md` — first Basalt-RTX40 (CUDA 12.9) test, upstream
+  reference check.
+- `BASALT-CUDA13-2026-12-19.md` — CUDA 13.0.88 rebuild and 64K–260K
+  context sweep.
 - `AGENTS.md` — workspace guide, protocol and environment state.
+- `scripts/muse_context_sweep.py` — calibrated long-context needle sweep
+  client (`/apply-template` + `/tokenize`, JSON/CSV/samples).
 - `scripts/bench_muse_glimmer.py` — benchmark client (includes `tool`,
   `code2`, `vision`, `video` tests).
 - `scripts/real_prompt_tests.py` — real-prompt client (`short` coding +
