@@ -18,7 +18,7 @@ Q5 needs `--no-mmproj-offload` to fit and leaves only 649 MiB VRAM free.
 
 Full report: [MUSE-GLIMMER-15-30B-2026-12.md](MUSE-GLIMMER-15-30B-2026-12.md).
 
-Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md).
+Use-case recommendations and follow-up validation: [USE-CASES-2026-12.md](USE-CASES-2026-12.md). Real-prompt checks and the OpenCode option are in [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md).
 
 ## Machine state at measurement
 
@@ -100,12 +100,36 @@ The previous local DeepSeek Coder server also used `:18097`; stop one server
 before starting the other. Qwen4/Swift on `:18099` remains the separate fast
 long-context daily stack (see its audit).
 
+### Real-prompt validation and OpenCode (2026-12-19)
+
+| Config | Real coding task (executed) | Screenshot QA | Long codebase QA (67,429 tokens) |
+|---|---|---|---|
+| Q4 32K low | pass, 12.72 s | 4/4, 3.96 s | — |
+| Q4 32K high | pass, 52.37 s | 4/4, 11.36 s | — |
+| Q4 32K + DFlash low | **pass, 6.27 s** | **4/4, 2.10 s** | — |
+| Q5 32K low | pass, 19.30 s | 4/4, 4.99 s | — |
+| Q4 262K low | — | — | **5/5, 25.59 s, 3,180 tok/s prefill** |
+| Q5 131K CPUproj low | — | — | **5/5, 31.99 s, 2,941 tok/s prefill** |
+
+- **OpenCode option added:** `strata-muse/muse-q4kxl-32k` in
+  `C:\Users\MSI\.config\opencode\opencode.jsonc` (provider `strata-muse`,
+  `http://127.0.0.1:18097/v1`, modelID `muse-glimmer-1.5-30b-ud-q4_k_xl`,
+  32K context, 16K output, tools + image input, `reasoning_effort` default
+  `low`, variants `#low/#medium/#high/#xhigh`; no `off`).
+  Clean pre-Muse backup:
+  `C:\Users\MSI\.config\opencode\opencode.jsonc.bak-before-muse-20261219-clean`
+  (7,766 bytes). `opencode debug config`, `models`, `reload` and smoke runs
+  (`strata-muse/muse-q4kxl-32k` and `#low`) all exited 0 and returned the
+  expected text. The default model `opencode-go/deepseek-v4.1-flash` is
+  unchanged; no Q5/262K OpenCode option was added yet.
+- Details: [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md).
+
 ## Quick start
 
 ```powershell
 cd D:\Github\muse-glimmer-1.5-30b-rtx4090-audit
 
-# Start Q4 (currently running from this audit on :18097, PID 52876)
+# Start Q4 (currently running from this audit on :18097, PID 61144)
 .\scripts\start_muse_glimmer.ps1 -Quant Q4_K_XL -Context 32768 -Run
 .\scripts\stop_muse_glimmer.ps1 -Label muse-glimmer-q4_k_xl-ctx32768
 
@@ -127,7 +151,7 @@ $py = 'D:\Strata0213\terminal\current\python\python.exe'
   --config .\logs\muse-glimmer-q4_k_xl-ctx32768-launch.json `
   --server-log .\logs\muse-glimmer-q4_k_xl-ctx32768-stderr.log `
   --llama-server C:\Users\MSI\muse-glimmer-bench\llama-b13510\bin\llama-server.exe `
-  --llama-pid 52876 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
+  --llama-pid 61144 --out .\results\muse-glimmer-2026-12\muse-q4_k_xl-<timestamp>.json
 ```
 
 `start_muse_glimmer.ps1` is a dry run unless `-Run` is passed; it refuses a
@@ -143,7 +167,11 @@ before stopping it and waits for port clear + idle VRAM.
   tables, memory/engine-log evidence, DFlash probe, limitations, reproduction.
 - `USE-CASES-2026-12.md` — per-use-case playbook and follow-up testing
   (effort sweep, tool calling, code2, video, long context, DFlash validation).
+- `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompts
+  and OpenCode integration (`strata-muse/muse-q4kxl-32k`).
 - `AGENTS.md` — workspace guide, protocol and machine state for future runs.
+- `scripts/real_prompt_tests.py` — real-prompt client (`short`: coding +
+  screenshot; `long`: codebase constant retrieval).
 - `scripts/bench_muse_glimmer.py` — benchmark client (smoke, identity, decode,
   prefill+needle, six-problem reasoning arms, thinking probe, strict JSON,
   code, code2, vision, tool and video tests, GPU/RAM sampler).
@@ -151,11 +179,14 @@ before stopping it and waits for port clear + idle VRAM.
   vision QA image (code 48217 + red circle, blue square, green triangle).
 - `scripts/make_video_asset.py`, `assets/video-test.mp4` — deterministic 3 s
   video QA clip (code 73915).
+- `assets/screenshot-round2.png` — real Qwen4 visual-QA Round 2 screenshot
+  used for the real screenshot test (1,033,767 bytes).
 - `scripts/start_muse_glimmer.ps1`, `scripts/stop_muse_glimmer.ps1` — server
   helpers.
 - `results/muse-glimmer-2026-12/` — raw JSON/CSV/samples, launch configs,
   engine/load logs for baseline Q4/Q5, DFlash probes, effort sweep, tool/code2,
-  vision, video, long-context and retained preliminary runs.
+  vision, video, long-context, real-prompt (`real-short-*`, `real-long-*`) and
+  retained preliminary runs.
 - `logs/` (gitignored) — local server stdout/stderr/PID files.
 
 Models and engine binaries live outside the repo at

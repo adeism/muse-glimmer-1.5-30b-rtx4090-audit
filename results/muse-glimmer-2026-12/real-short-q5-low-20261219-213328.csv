@@ -1,0 +1,3 @@
+test,status,correct,of,wall_s,prompt_tokens,completion_tokens,reasoning_chars,finish_reason,prompt_tok_s,decode_tok_s,error
+coding,OK,True,,19.2991,400,776,1203,stop,1070.2627495050035,41.00062257461479,
+screenshot,OK,4,4,4.9876,1224,167,452,stop,1521.555367709214,40.694263751290386,

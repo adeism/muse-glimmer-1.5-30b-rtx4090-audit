@@ -28,7 +28,8 @@ Full raw JSON/CSV/samples and logs are in `results/muse-glimmer-2026-12/`.
 **Use-case playbook and follow-up tests:** [USE-CASES-2026-12.md](USE-CASES-2026-12.md)
 adds per-use-case recommendations and the validation runs below (effort sweep,
 tool calling, second code task, video, 262K/131K context, DFlash quality and
-extended decode).
+extended decode). Real-prompt tests and the OpenCode option are in
+[REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md).
 
 ## Machine and software state
 
@@ -436,9 +437,11 @@ all raw files are timestamped in `results/muse-glimmer-2026-12/`.
 Server state at the end of this audit (2026-12-19):
 
 - **Running:** `UD-Q4_K_XL` on `http://127.0.0.1:18097/v1` (alias
-  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **52876**, 32,768 context, no
-  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; ~17.8 GiB VRAM used, 6.3 GiB free).
-  Web UI is at `http://127.0.0.1:18097/`.
+  `muse-glimmer-1.5-30b-ud-q4_k_xl`, PID **61144**, 32,768 context, no
+  DFlash, q8_0 KV, mmproj Q4_K_M on GPU; ~17.9 GiB VRAM used, 6.3 GiB free).
+  Web UI is at `http://127.0.0.1:18097/`. OpenCode option
+  `strata-muse/muse-q4kxl-32k` points to this server (see
+  [REAL-PROMPTS-2026-12.md](REAL-PROMPTS-2026-12.md)).
 - Stopped: all Q5 servers (baseline and DFlash), Q4 DFlash, the DeepSeek
   ISTA-DAS-Coder server, and the Qwen4/Swift server.
 - Start Q4 (dry run without `-Run`; add `-Run` to launch):
@@ -461,13 +464,21 @@ Tracked in this repository:
 - `USE-CASES-2026-12.md` — per-use-case recommendations, comparisons and
   follow-up testing (effort sweep, tool calls, code2, vision, video, long
   context, DFlash validation).
+- `REAL-PROMPTS-2026-12.md` — real coding task, real screenshot QA, 67k-token
+  codebase QA, and OpenCode option `strata-muse/muse-q4kxl-32k`.
+- `REAL-PROMPTS-2026-12.md` — real coding/screenshot/long-codebase prompt
+  results and OpenCode option `strata-muse/muse-q4kxl-32k`.
 - `AGENTS.md` — workspace guide, protocol and environment state.
 - `scripts/bench_muse_glimmer.py` — benchmark client (includes `tool`,
   `code2`, `vision`, `video` tests).
+- `scripts/real_prompt_tests.py` — real-prompt client (`short` coding +
+  screenshot; `long` codebase constant retrieval).
 - `scripts/make_vision_asset.py`, `assets/vision-test.png` — deterministic
   vision QA asset (14,975 bytes, sha256 `be599024…ed52911`).
 - `scripts/make_video_asset.py`, `assets/video-test.mp4` — deterministic 3 s
   video QA asset (11,578 bytes, sha256 `cc11b68b…db1c2`).
+- `assets/screenshot-round2.png` — real Qwen4 visual-QA Round 2 screenshot
+  (1,033,767 bytes, sha256 `7ec221a2…3f53e`).
 - `scripts/start_muse_glimmer.ps1`,
   `scripts/stop_muse_glimmer.ps1` — headless llama-server helpers.
 - `results/muse-glimmer-2026-12/` — all raw JSON/CSV/samples and logs:
@@ -476,6 +487,10 @@ Tracked in this repository:
   - use-case follow-ups: `*-usecase-retest-*`, `*-effort-medium-high-*`,
     `*-tool-xhigh-*`, `*-video-*`, `muse-q4_k_xl-ctx262144-*`,
     `muse-q5_k_xl-ctx131072-*`, `*-dflash-usecase-*`;
+  - real prompts: `real-short-q4-low-*`, `real-short-q4-high-*`,
+    `real-short-q4-dflash-low-*`, `real-short-q5-low-*`,
+    `real-long-q4-262k-*`, `real-long-q5-131k-cpummproj-*` (+ engine logs for
+    long runs);
   - retained probes: `*-dflash-decode-*`, `*-xhigh-probe-*`, preliminary
     `muse-q5_k_xl-ctx32768-20261219-200716.*`, ad-hoc
     `muse-q4_k_xl-video-test-20261219-210448.json`.

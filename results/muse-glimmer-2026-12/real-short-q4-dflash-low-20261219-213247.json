@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "kind": "muse-glimmer-real-prompts",
+  "suite": "short",
+  "created_at": "2026-12-19T21:32:47+07:00",
+  "metadata": {
+    "url": "http://127.0.0.1:18097",
+    "model": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+    "engine_label": "llama.cpp-b13510-Muse-Glimmer-1.5-30B-UD-Q4_K_XL-ctx32768-kv-q8_0-mmproj-Q4_K_M-DFlash2-Q4_K_M",
+    "effort": "low",
+    "config": "logs\\muse-glimmer-q4_k_xl-ctx32768-dflash-launch.json",
+    "server_log": "logs\\muse-glimmer-q4_k_xl-ctx32768-dflash-stderr.log",
+    "gpu_before": "20211 MiB, 3928 MiB",
+    "gpu_after_request": "20351 MiB, 3788 MiB",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.15"
+  },
+  "tests": {
+    "coding": {
+      "wall_s": 6.2665,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "import sys\nimport json\nimport math\nfrom collections import Counter\n\n\ndef main():\n    if len(sys.argv) < 2:\n        print(json.dumps({\n            \"total_events\": 0,\n            \"error_events\": 0,\n            \"p95_latency_ms\": None,\n            \"top_path\": None,\n            \"bad_lines\": 0\n        }))\n        return\n\n    path_file = sys.argv[1]\n    total_events = 0\n    error_events = 0\n    bad_lines = 0\n    latencies = []\n    path_counts = Counter()\n\n    try:\n        with open(path_file, \"r\", encoding=\"utf-8\") as f:\n            for line in f:\n                if not line.strip():\n                    continue\n                try:\n                    obj = json.loads(line)\n                except Exception:\n                    bad_lines += 1\n                    continue\n                if not isinstance(obj, dict):\n                    bad_lines += 1\n                    continue\n                if \"ts\" not in obj or \"level\" not in obj or \"path\" not in obj or \"latency_ms\" not in obj:\n                    bad_lines += 1\n                    continue\n                if not isinstance(obj[\"ts\"], str):\n                    bad_lines += 1\n                    continue\n                if not isinstance(obj[\"level\"], str) or obj[\"level\"] not in (\"INFO\", \"WARN\", \"ERROR\"):\n                    bad_lines += 1\n                    continue\n                if not isinstance(obj[\"path\"], str):\n                    bad_lines += 1\n                    continue\n                latency = obj[\"latency_ms\"]\n                if isinstance(latency, bool) or not isinstance(latency, (int, float)):\n                    bad_lines += 1\n                    continue\n                # Valid event\n                total_events += 1\n                if obj[\"level\"] == \"ERROR\":\n                    error_events += 1\n                latencies.append(latency)\n                path_counts[obj[\"path\"]] += 1\n    except FileNotFoundError:\n        print(json.dumps({\n            \"total_events\": 0,\n            \"error_events\": 0,\n            \"p95_latency_ms\": None,\n            \"top_path\": None,\n            \"bad_lines\": 0\n        }))\n        return\n\n    if total_events == 0:\n        p95_latency_ms = None\n        top_path = None\n    else:\n        latencies.sort()\n        rank = math.ceil(0.95 * total_events)\n        if rank < 1:\n            rank = 1\n        if rank > total_events:\n            rank = total_events\n        p95_latency_ms = latencies[rank - 1]\n        max_count = max(path_counts.values())\n        top_path = min(p for p, c in path_counts.items() if c == max_count)\n\n    result = {\n        \"total_events\": total_events,\n        \"error_events\": error_events,\n        \"p95_latency_ms\": p95_latency_ms,\n        \"top_path\": top_path,\n        \"bad_lines\": bad_lines\n    }\n    print(json.dumps(result))\n\n\nif __name__ == \"__main__\":\n    main()",
+      "reasoning_chars": 724,
+      "reasoning_tail": ".\ntotal_events...\nerror...\np95...\ntop_path...\n\nPrint ONLY one JSON object...\n\nUse main() and guard. Output ONLY Python code, no markdown.\n\nNeed define valid event objects: presumably must have those keys and types? Probably check isinstance dict, keys present, ts string, level in set? latency number (int/float not bool). Safer to validate. If missing/invalid -> bad_lines.\n\nAlso handle file? Assume exists.\n\nEdge: n=0 then p95 ? Probably null? top_path null? Need decide. Output null.\n\nImplement.\n\n",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 811,
+        "prompt_tokens": 400,
+        "total_tokens": 1211,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 400,
+        "prompt_ms": 534.118,
+        "prompt_per_token_ms": 1.3352950000000001,
+        "prompt_per_second": 748.8981835474557,
+        "predicted_n": 811,
+        "predicted_ms": 5705.258,
+        "predicted_per_token_ms": 7.0435283950617285,
+        "predicted_per_second": 141.97429809484515,
+        "draft_n": 672,
+        "draft_n_accepted": 586
+      },
+      "response_id": "chatcmpl-EAD3NFuYACf1IMNKjfWZ2DW3sspR0mDy",
+      "prompt_chars": 1021,
+      "code_chars": 2827,
+      "code_head": "import sys\nimport json\nimport math\nfrom collections import Counter\n\n\ndef main():\n    if len(sys.argv) < 2:\n        print(json.dumps({\n            \"total_events\": 0,\n            \"error_events\": 0,\n            \"p95_latency_ms\": None,\n            \"top_path\": None,\n            \"bad_lines\": 0\n        }))\n        return\n\n    path_file = sys.argv[1]\n    total_events = 0\n    error_events = 0\n    bad_lines = 0\n    latencies = []\n    path_counts = Counter()\n\n    try:\n        with open(path_file, \"r\", encoding=\"utf-8\") as f:\n            for line in f:\n                if not line.strip():\n                    continue\n                try:\n                    obj = json.loads(line)\n                except Exception:\n                    bad_lines += 1\n                    continue\n                if not is",
+      "expected": {
+        "total_events": 20,
+        "error_events": 4,
+        "p95_latency_ms": 250.0,
+        "top_path": "/api/items",
+        "bad_lines": 1
+      },
+      "stdout": "{\"total_events\": 20, \"error_events\": 4, \"p95_latency_ms\": 250.0, \"top_path\": \"/api/items\", \"bad_lines\": 1}",
+      "stderr": "",
+      "correct": true
+    },
+    "screenshot": {
+      "wall_s": 2.0985,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "{\"scene\": \"A geometric mechanical pod travels through a glowing blue water channel toward large ring gates labeled GATE 07.\", \"mechanical_pod_visible\": true, \"has_humans_or_animals\": false, \"hud_visible\": true}",
+      "reasoning_chars": 447,
+      "reasoning_tail": "Look at screenshot, reply ONLY JSON object with exactly keys: \"scene\" (one short sentence describing main visual scene), \"mechanical_pod_visible\" (boolean), \"has_humans_or_animals\" (boolean), \"hud_visible\" (boolean). No markdown fences, no commentary.\n\nNeed determine: scene: geometric pod in water channel approaching ring gates etc. One short sentence.\n\nmechanical_pod_visible true\nhas_humans_or_animals false\nhud_visible true\n\nOutput JSON only.",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 163,
+        "prompt_tokens": 1224,
+        "total_tokens": 1387,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1224,
+        "prompt_ms": 752.218,
+        "prompt_per_token_ms": 0.6145571895424836,
+        "prompt_per_second": 1627.18786309288,
+        "predicted_n": 163,
+        "predicted_ms": 1225.222,
+        "predicted_per_token_ms": 7.563098765432098,
+        "predicted_per_second": 132.22093628746464,
+        "draft_n": 144,
+        "draft_n_accepted": 115
+      },
+      "response_id": "chatcmpl-dxpS3yverdW570SHem4a3HhaK6wVTVrD",
+      "image_path": "D:\\Github\\muse-glimmer-1.5-30b-rtx4090-audit\\assets\\screenshot-round2.png",
+      "image_bytes": 1033767,
+      "image_sha256": "7ec221a28161d6c5e0ec5548e589f26bf0bf0262285a3ed18a1ef5979373f53e",
+      "expected": {
+        "mechanical_pod_visible": true,
+        "has_humans_or_animals": false,
+        "hud_visible": true,
+        "scene_keywords": [
+          "water",
+          "slalom",
+          "gate",
+          "pod",
+          "channel",
+          "ring"
+        ]
+      },
+      "answer_json": {
+        "scene": "A geometric mechanical pod travels through a glowing blue water channel toward large ring gates labeled GATE 07.",
+        "mechanical_pod_visible": true,
+        "has_humans_or_animals": false,
+        "hud_visible": true
+      },
+      "correct": 4,
+      "of": 4,
+      "parse_error": ""
+    }
+  },
+  "updated_at": "2026-12-19T21:32:56+07:00"
+}

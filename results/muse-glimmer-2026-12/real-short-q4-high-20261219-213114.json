@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "kind": "muse-glimmer-real-prompts",
+  "suite": "short",
+  "created_at": "2026-12-19T21:31:14+07:00",
+  "metadata": {
+    "url": "http://127.0.0.1:18097",
+    "model": "muse-glimmer-1.5-30b-ud-q4_k_xl",
+    "engine_label": "llama.cpp-b13510-Muse-Glimmer-1.5-30B-UD-Q4_K_XL-ctx32768-kv-q8_0-mmproj-Q4_K_M",
+    "effort": "high",
+    "config": "logs\\muse-glimmer-q4_k_xl-ctx32768-launch.json",
+    "server_log": "logs\\muse-glimmer-q4_k_xl-ctx32768-stderr.log",
+    "gpu_before": "17925 MiB, 6214 MiB",
+    "gpu_after_request": "17939 MiB, 6200 MiB",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.15"
+  },
+  "tests": {
+    "coding": {
+      "wall_s": 52.3704,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "import json\nimport math\nimport sys\nfrom collections import Counter\n\n\ndef main():\n    total_events = 0\n    error_events = 0\n    bad_lines = 0\n    latencies = []\n    path_counts = Counter()\n\n    with open(sys.argv[1], \"r\", encoding=\"utf-8\", errors=\"replace\") as f:\n        for line in f:\n            if not line.strip():\n                continue\n            try:\n                obj = json.loads(line)\n            except ValueError:\n                bad_lines += 1\n                continue\n            if not isinstance(obj, dict):\n                bad_lines += 1\n                continue\n            ts = obj.get(\"ts\")\n            level = obj.get(\"level\")\n            path = obj.get(\"path\")\n            latency = obj.get(\"latency_ms\")\n            if (\n                not isinstance(ts, str)\n                or level not in (\"INFO\", \"WARN\", \"ERROR\")\n                or not isinstance(path, str)\n                or isinstance(latency, bool)\n                or not isinstance(latency, (int, float))\n                or not math.isfinite(latency)\n            ):\n                bad_lines += 1\n                continue\n            total_events += 1\n            if level == \"ERROR\":\n                error_events += 1\n            latencies.append(latency)\n            path_counts[path] += 1\n\n    if total_events == 0:\n        p95_latency_ms = None\n        top_path = None\n    else:\n        sorted_latencies = sorted(latencies)\n        rank = math.ceil(0.95 * total_events)\n        p95_latency_ms = sorted_latencies[rank - 1]\n        max_count = max(path_counts.values())\n        top_path = min(p for p, c in path_counts.items() if c == max_count)\n\n    result = {\n        \"total_events\": total_events,\n        \"error_events\": error_events,\n        \"p95_latency_ms\": p95_latency_ms,\n        \"top_path\": top_path,\n        \"bad_lines\": bad_lines,\n    }\n    print(json.dumps(result))\n\n\nif __name__ == \"__main__\":\n    main()",
+      "reasoning_chars": 10134,
+      "reasoning_tail": "ch? I think using encoding=\"utf-8\", errors=\"replace\" is safer for robustness and still passes normal tests. Might do that.\n\nAlso handle ValueError for json.loads (JSONDecodeError subclass). Use Exception? Use ValueError.\n\nUse only stdlib.\n\nOutput: print(json.dumps(result)) - ensures single line.\n\nMake sure main defined.\n\nNo markdown fences.\n\nProceed to final answer: just code.\n\nShould we include docstring? Not needed.\n\nEnsure code complete.\n\nPotential style: imports at top.\n\nLet's produce final.",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2741,
+        "prompt_tokens": 400,
+        "total_tokens": 3141,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 400,
+        "prompt_ms": 452.132,
+        "prompt_per_token_ms": 1.13033,
+        "prompt_per_second": 884.6973892580043,
+        "predicted_n": 2741,
+        "predicted_ms": 51853.294,
+        "predicted_per_token_ms": 18.9245598540146,
+        "predicted_per_second": 52.84138747289613
+      },
+      "response_id": "chatcmpl-KyUp2e0Ivfi5ADnwBOptOpbbdI6oisAD",
+      "prompt_chars": 1021,
+      "code_chars": 1908,
+      "code_head": "import json\nimport math\nimport sys\nfrom collections import Counter\n\n\ndef main():\n    total_events = 0\n    error_events = 0\n    bad_lines = 0\n    latencies = []\n    path_counts = Counter()\n\n    with open(sys.argv[1], \"r\", encoding=\"utf-8\", errors=\"replace\") as f:\n        for line in f:\n            if not line.strip():\n                continue\n            try:\n                obj = json.loads(line)\n            except ValueError:\n                bad_lines += 1\n                continue\n            if not isinstance(obj, dict):\n                bad_lines += 1\n                continue\n            ts = obj.get(\"ts\")\n            level = obj.get(\"level\")\n            path = obj.get(\"path\")\n            latency = obj.get(\"latency_ms\")\n            if (\n                not isinstance(ts, str)\n           ",
+      "expected": {
+        "total_events": 20,
+        "error_events": 4,
+        "p95_latency_ms": 250.0,
+        "top_path": "/api/items",
+        "bad_lines": 1
+      },
+      "stdout": "{\"total_events\": 20, \"error_events\": 4, \"p95_latency_ms\": 250.0, \"top_path\": \"/api/items\", \"bad_lines\": 1}",
+      "stderr": "",
+      "correct": true
+    },
+    "screenshot": {
+      "wall_s": 11.3631,
+      "status": "OK",
+      "error": "",
+      "http_status": 200,
+      "content": "{\"scene\": \"A geometric mechanical pod travels through large ring gates on a glowing blue water channel.\", \"mechanical_pod_visible\": true, \"has_humans_or_animals\": false, \"hud_visible\": true}",
+      "reasoning_chars": 2264,
+      "reasoning_tail": "age: Top left HUD: SWIFT VISUAL QA // ROUND 2 Hydro-Slalom Mech Rig ... Gates cleared 06/08 etc. Bottom left text, bottom right mute button. So hud_visible true.\n\nMechanical pod visible: yes central.\n\nHumans or animals: none. false.\n\nScene: one short sentence.\n\nMake sure not to include extra keys.\n\nPotential trap: The system might expect exact? No.\n\nWe must not use markdown fences ```json ... ```. Just raw.\n\nOutput exactly that.\n\nProbably ensure no leading/trailing spaces? Spaces okay.\n\nProceed.",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 560,
+        "prompt_tokens": 1224,
+        "total_tokens": 1784,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1224,
+        "prompt_ms": 677.015,
+        "prompt_per_token_ms": 0.5531168300653595,
+        "prompt_per_second": 1807.936308648996,
+        "predicted_n": 560,
+        "predicted_ms": 10563.495,
+        "predicted_per_token_ms": 18.89712880143113,
+        "predicted_per_second": 52.9180919761878
+      },
+      "response_id": "chatcmpl-gL2oUOq8TruXgBLpqp68ZFgmD4O42ORl",
+      "image_path": "D:\\Github\\muse-glimmer-1.5-30b-rtx4090-audit\\assets\\screenshot-round2.png",
+      "image_bytes": 1033767,
+      "image_sha256": "7ec221a28161d6c5e0ec5548e589f26bf0bf0262285a3ed18a1ef5979373f53e",
+      "expected": {
+        "mechanical_pod_visible": true,
+        "has_humans_or_animals": false,
+        "hud_visible": true,
+        "scene_keywords": [
+          "water",
+          "slalom",
+          "gate",
+          "pod",
+          "channel",
+          "ring"
+        ]
+      },
+      "answer_json": {
+        "scene": "A geometric mechanical pod travels through large ring gates on a glowing blue water channel.",
+        "mechanical_pod_visible": true,
+        "has_humans_or_animals": false,
+        "hud_visible": true
+      },
+      "correct": 4,
+      "of": 4,
+      "parse_error": ""
+    }
+  },
+  "updated_at": "2026-12-19T21:32:18+07:00"
+}
