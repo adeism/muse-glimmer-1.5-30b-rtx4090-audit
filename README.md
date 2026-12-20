@@ -336,20 +336,21 @@ in [docs/presets.md](docs/presets.md) and
 
 ## Related audit repositories
 
-All three audits run on the same RTX 4090 24 GB + 128 GB machine and share the
+All four audits run on the same RTX 4090 24 GB + 128 GB machine and share the
 context standard; use them together for routing:
 
 | Repository | Focus / when to use |
 |---|---|
 | [`qwen4-35b-a3b-rtx4090-audit`](https://github.com/adeism/qwen4-35b-a3b-rtx4090-audit) | Daily 262K-context coding/agent speed: Swift `UkisAI-GSQ-RCO-IQ3_S` + MTP on Strata 0.1.83 (262,144 default context; 242.9 tok/s at 128K in that audit, ~19.1-19.7 GiB VRAM). Pick it when pure long-context daily speed and tool-agent throughput come first. |
 | [`deepseek-v4.1-flash-1214-rtx4090-audit`](https://github.com/adeism/deepseek-v4.1-flash-1214-rtx4090-audit) | Large memory-bound model feasibility: `UD-IQ3_XXS` 394.7 GB / official ISTA-DAS-Coder 178.51 GiB; Strata-only context <=32K; patched Strata 5.97 tok/s mean or official Coder 20.93 tok/s mean (20.93 per that audit). Use for feasibility/quality experiments, not as a daily driver. |
+| [`mistral-5-nano-nemochonk-95b-rtx4090-audit`](https://github.com/adeism/mistral-5-nano-nemochonk-95b-rtx4090-audit) | Mistral 5 Nano / NemoChonk Nano 95B-A7B Preview 8-bit `UD-Q8_K_XL` (MXFP4 experts + BF16 rest) on llama.cpp b13559: 25.43 tok/s warm short-prompt decode, 6/6 six-problem at low/high/max, 4/4 synthetic vision, 2/2 tool calling; 4K/32K calibrated sweep, long tiers TBD. Pick it for 95B-A7B multimodal MoE evaluation on 24 GB VRAM, not as a daily 262K long-context speed driver. |
 
 Choose **Muse Glimmer 1.5 30B** (this repo) when you need image/video input,
 its Muse-specific behavior, the Q4/Q5 llama.cpp baseline (53.40 / 41.02 tok/s),
 or the NVFP4/Basalt throughput path (143.80-152.23 tok/s short-prompt decode,
 546.66-547.09 tok/s structured fixture). Ports are shared: only one of these
-servers can own the GPU at a time (`:18097` Muse, `:18099` Qwen4 Swift,
-`:18098` Basalt).
+servers can own the GPU at a time (`:18097` Muse, `:18096` Mistral 5 Nano,
+`:18099` Qwen4 Swift, `:18098` Basalt).
 
 ## Repository Map
 
